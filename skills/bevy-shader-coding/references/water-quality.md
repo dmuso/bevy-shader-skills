@@ -3,8 +3,9 @@
 > *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
 
 
-Use `templates/coastal-water.glsl` for shallow water with a visible seabed and shoreline. Use the existing
-`ocean.glsl` for open-water swell, filtered microdetail, curvature foam and atmospheric sun glitter. Reusable
+Start from [`templates/fullscreen_raymarch/`](../templates/fullscreen_raymarch/) for raymarched shallow water with a visible seabed and shoreline,
+or [`templates/material_3d/`](../templates/material_3d/) for a water mesh surface. For open-water swell, filtered microdetail,
+curvature foam and atmospheric sun glitter, extend the same starting point with the wave recipes below. Reusable
 wave/optics functions are in `wesl/water.wesl`. Quality depends on the target scene, resolution and rendering budget;
 there is no single shader that is highest quality in every setting.
 
@@ -23,8 +24,8 @@ there is no single shader that is highest quality in every setting.
 
 | Target | Start from | Features that matter most |
 |---|---|---|
-| Clear coast / lagoon | `coastal-water.glsl` | Correct seabed intersections, refraction, depth absorption, shore contact |
-| Open ocean | `ocean.glsl` | Wave spectrum, distance filtering, wide glints, whitecaps, atmosphere |
+| Clear coast / lagoon | `templates/fullscreen_raymarch/` | Correct seabed intersections, refraction, depth absorption, shore contact |
+| Open ocean | `templates/material_3d/` (mesh waves) or `templates/fullscreen_raymarch/` | Wave spectrum, distance filtering, wide glints, whitecaps, atmosphere |
 | Calm reflective lake | Coastal optics + low wave amplitudes | Reflected surroundings, low-frequency ripples, depth tint |
 | River | Terrain corridor + flow-oriented waves | Surface slope, varying velocity, bank interaction, foam advection |
 | Underwater view | Separate inside-medium camera path | Correct IOR direction, TIR, fog/scattering, shafts and surface underside |
@@ -57,25 +58,46 @@ geometry and shore contact, not to claim a photoreal island asset or a coupled c
 
 ## Wave geometry and normals
 
-`waterDispersion(k, depth, g)` evaluates `sqrt(g*k*tanh(k*depth))`. `waterWaveD` returns
-`vec4(height, dh/dx, dh/dz, Laplacian)` for one wave. Wavelength/amplitude/depth are meters, time is seconds,
+`water_dispersion(k, depth, g)` evaluates `sqrt(g*k*tanh(k*depth))`. `water_wave_d` returns
+`vec4<f32>(height, dh/dx, dh/dz, Laplacian)` for one wave. Wavelength/amplitude/depth are meters, time is seconds,
 gravity is m/s², and input direction is normalized internally. A zero direction uses +X.
 
-```glsl
-vec4 coastalWaveSample(vec2 worldXZ, float time, float pixelFootprintMeters) {
-    vec4 swell = waterWaveD(worldXZ, time, vec2(0.8,0.6), 4.5, 0.075, 3.0, pixelFootprintMeters);
-    vec4 chop = waterWaveD(worldXZ, time, vec2(-0.3,0.9), 1.2, 0.018, 3.0, pixelFootprintMeters);
+WGSL helpers for the dispersive sine wave with analytic slope and curvature (not in `wesl/water.wesl`, whose `gerstner_wave` returns horizontal displacement instead):
+
+```wgsl
+fn water_dispersion(k_in: f32, depth: f32, gravity: f32) -> f32 {
+    let k = max(k_in, 0.0);
+    let e = exp(-2.0 * k * max(depth, 0.0));
+    return sqrt(max(gravity, 0.0) * k * (1.0 - e) / (1.0 + e));
+}
+
+fn water_wave_d(xz: vec2<f32>, time: f32, direction: vec2<f32>, wavelength: f32, amplitude: f32, depth: f32, footprint: f32) -> vec4<f32> {
+    let dl = length(direction);
+    let dir = select(vec2<f32>(1.0, 0.0), direction / dl, dl > 0.000001);
+    let length_m = max(wavelength, 0.0001);
+    let k = TAU / length_m;
+    let keep = smoothstep(2.0, 6.0, length_m / max(footprint, 0.000001));
+    let phase = k * dot(dir, xz) - water_dispersion(k, depth, 9.81) * time;
+    let h = amplitude * keep * sin(phase);
+    return vec4<f32>(h, amplitude * keep * k * cos(phase) * dir, -k * k * h);
+}
+```
+
+```wgsl
+fn coastal_wave_sample(world_xz: vec2<f32>, time: f32, pixel_footprint_meters: f32) -> vec4<f32> {
+    var swell: vec4<f32> = water_wave_d(world_xz, time, vec2<f32>(0.8,0.6), 4.5, 0.075, 3.0, pixel_footprint_meters);
+    var chop: vec4<f32> = water_wave_d(world_xz, time, vec2<f32>(-0.3,0.9), 1.2, 0.018, 3.0, pixel_footprint_meters);
     return swell + chop;
 }
 ```
 
-Convert the summed slope to `normalize(vec3(-dh_dx, 1, -dh_dz))`. The analytic derivatives treat footprint as
+Convert the summed slope to `normalize(vec3<f32>(-dh_dx, 1.0, -dh_dz))`. The analytic derivatives treat footprint as
 constant locally. If amplitude, depth or direction varies with position, include the derivatives of that envelope
 or phase, or use finite differences on the complete field. Applying spatial shoaling to height while ignoring it
 in normals produces inconsistent glints.
 
 Finite-depth dispersion alone does not solve shoaling, wave refraction around bathymetry, horizontal Gerstner
-displacement or breaking. The existing ocean template uses a sharpened exp-sine profile rather than this sine
+displacement or breaking. An open-ocean shader often uses a sharpened exp-sine profile rather than this sine
 helper; those profiles should not be conflated.
 
 ## Optical paths
@@ -84,13 +106,33 @@ Use the refracted path to the bottom, not vertical water depth, for absorption. 
 per meter. Red attenuating faster than green/blue can give clear water its depth-dependent hue. The values in the
 demo are artistic coefficients, not measured ocean-water data.
 
-```glsl
-vec3 coastalOpticalMix(vec3 reflectedLight, vec3 bottomLight, vec3 scatterColor,
-                     vec3 extinctionPerMeter, float refractedPath, float cosIncident) {
-    float F = fresnelDielectric(cosIncident, 1.0, 1.333);
-    vec3 T = beerTransmittance(extinctionPerMeter, refractedPath);
-    vec3 transmittedLight = bottomLight * T + scatterColor * (1.0 - T);
-    return reflectedLight * F + transmittedLight * (1.0 - F);
+WGSL helpers used below (not in the `wesl/` library; `water_fresnel` there is the Schlick approximation and `beer_lambert` takes absorption coefficients):
+
+```wgsl
+fn fresnel_dielectric(cos_incident: f32, eta_incident: f32, eta_transmitted: f32) -> f32 {
+    let ci = clamp(abs(cos_incident), 0.0, 1.0);
+    let ei = max(eta_incident, 0.000001);
+    let et = max(eta_transmitted, 0.000001);
+    if (abs(ei - et) < 0.0000001) { return 0.0; }
+    let sin_t2 = (ei * ei) / (et * et) * max(0.0, 1.0 - ci * ci);
+    if (sin_t2 >= 1.0) { return 1.0; }
+    let ct = sqrt(max(0.0, 1.0 - sin_t2));
+    let rs = (ei * ci - et * ct) / max(ei * ci + et * ct, 0.000001);
+    let rp = (et * ci - ei * ct) / max(et * ci + ei * ct, 0.000001);
+    return 0.5 * (rs * rs + rp * rp);
+}
+
+fn beer_transmittance(extinction: vec3<f32>, path_length: f32) -> vec3<f32> {
+    return exp(-max(extinction, vec3<f32>(0.0)) * max(path_length, 0.0));
+}
+```
+
+```wgsl
+fn coastal_optical_mix(reflected_light: vec3<f32>, bottom_light: vec3<f32>, scatter_color: vec3<f32>, extinction_per_meter: vec3<f32>, refracted_path: f32, cos_incident: f32) -> vec3<f32> {
+    var f: f32 = fresnel_dielectric(cos_incident, 1.0, 1.333);
+    var t: vec3<f32> = beer_transmittance(extinction_per_meter, refracted_path);
+    var transmitted_light: vec3<f32> = bottom_light * t + scatter_color * (1.0 - t);
+    return reflected_light * f + transmitted_light * (1.0 - f);
 }
 ```
 
@@ -98,7 +140,7 @@ This is a compact radiance composition with approximate scattering, not a full p
 The bottom's sunlight is also attenuated along its light path in the template. Environment reflection, direct sun
 specular and foam remain separate so they can be inspected for double-counting and tuned deliberately.
 
-For total internal reflection use `fresnelDielectric(cosIncident, 1.333, 1.0)` when the incident medium is water.
+For total internal reflection use `fresnel_dielectric(cos_incident, 1.333, 1.0)` when the incident medium is water.
 The helper returns 1 above the critical angle. Do not blindly use the above-air eta ratio for underwater rays.
 
 ## Filtering, foam and caustics
@@ -123,13 +165,13 @@ tracing or a controlled projected-caustic method that accounts for energy/area c
 | 2 (default) | 1 / 8 / 180 | Sky plus exposed-land ray |
 | 3 | 4 / 12 / 240 | Sky plus exposed-land ray; more surface detail and AA |
 
-These are budgets, not promised FPS. The harness renders all three presets on the current GPU and in CI.
+These are budgets, not promised FPS. Measure all three presets on the target GPU and in CI.
 Secondary rays use the same bounded iteration cap. Four samples are useful for a still but do not equal a
 converged path-traced image. More waves change detail, not the underlying fluid model.
 
-`DEBUG_MODE`: 1 optical path, 2 water normals, 3 foam, 4 primary cost, 5 Fresnel, 6 RGB transmittance. The quality
-presets and every debug view are compile-checked and rendered through `@variant` annotations. Diagnostic masks
-can be legitimately mostly black; the harness's no-NaN checks still matter.
+`debug_mode`: 1 optical path, 2 water normals, 3 foam, 4 primary cost, 5 Fresnel, 6 RGB transmittance. The quality
+presets and every debug view are compile-checked with naga and rendered in the same Bevy pass. Diagnostic masks
+can be legitimately mostly black; NaN checks still matter.
 
 ## Production upgrades
 
@@ -162,4 +204,4 @@ inspected for shore leaks, missing horizon samples, aliasing and reflected-land 
 - [GPU Gems 2 chapter 19](https://developer.nvidia.com/gpugems/gpugems2/part-ii-shading-lighting-and-shadows/chapter-19-generic-refraction-simulation):
   scene-buffer refraction as an engine-side alternative; not the actual ray-to-heightfield method used here.
 
-All shipped implementations are original MIT GLSL, with technique credits in `CREDITS.md`.
+The helper implementations are MIT licensed, adapted from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills); see [LICENSE](../../../LICENSE).

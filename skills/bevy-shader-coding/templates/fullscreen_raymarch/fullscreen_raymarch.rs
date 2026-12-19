@@ -1,4 +1,4 @@
-//! Starter Bevy 0.20 fullscreen procedural raymarching canvas (the Bevy equivalent of Shadertoy).
+//! Starter Bevy 0.20 fullscreen procedural raymarching canvas (a single fullscreen procedural canvas).
 //! Uses Bevy 0.20's FullscreenMaterial, which renders a fullscreen triangle in the Core3d
 //! post-process set before tonemapping, so the shader writes linear HDR and Bevy tonemaps it.
 //!

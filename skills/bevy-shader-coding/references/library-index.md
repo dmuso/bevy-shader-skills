@@ -20,9 +20,9 @@ common: mathematical constants, Euclidean modulo, 2D rotation, remapping, and sh
 |---|---|---|
 | `fn dot2_v2(v: vec2<f32>) -> f32` |  | Squared length of a 2D vector. *Use: cheap distance comparisons, SDF internals* |
 | `fn dot2_v3(v: vec3<f32>) -> f32` |  | Squared length of a 3D vector. *Use: cheap distance comparisons, SDF internals* |
-| `fn mod_f32(x: f32, y: f32) -> f32` |  | Euclidean modulo for f32 (matches GLSL mod, unlike WGSL % which is truncated remainder). *Use: repeating patterns, tiling, periodic animation* |
-| `fn mod_v2(x: vec2<f32>, y: vec2<f32>) -> vec2<f32>` |  | Euclidean modulo for vec2<f32> (matches GLSL mod). *Use: 2D domain repetition, tiling* |
-| `fn mod_v3(x: vec3<f32>, y: vec3<f32>) -> vec3<f32>` |  | Euclidean modulo for vec3<f32> (matches GLSL mod). *Use: 3D domain repetition, tiling* |
+| `fn mod_f32(x: f32, y: f32) -> f32` |  | Euclidean modulo for f32 (floor-based modulo, unlike WGSL % which is a truncated remainder). *Use: repeating patterns, tiling, periodic animation* |
+| `fn mod_v2(x: vec2<f32>, y: vec2<f32>) -> vec2<f32>` |  | Euclidean modulo for vec2<f32> (floor-based modulo). *Use: 2D domain repetition, tiling* |
+| `fn mod_v3(x: vec3<f32>, y: vec3<f32>) -> vec3<f32>` |  | Euclidean modulo for vec3<f32> (floor-based modulo). *Use: 3D domain repetition, tiling* |
 | `fn rot2(a: f32) -> mat2x2<f32>` |  | 2D counter-clockwise rotation matrix. Multiply as rot2(a) * v. Renormalizes (cos, sin) so rotations preserve distances across GPU trig implementations. *Use: spinning parts, posing limbs, rotating fBm octaves, camera roll* |
 | `fn remap(x: f32, a: f32, b: f32, c: f32, d: f32) -> f32` |  | Linear remap of x from [a, b] to [c, d] (unclamped). *Use: converting ranges, rescaling noise* |
 | `fn linearstep(a: f32, b: f32, x: f32) -> f32` |  | Linear ramp from 0 at a to 1 at b, clamped to [0, 1]. *Use: masks whose falloff should not ease in or out* |

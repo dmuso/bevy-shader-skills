@@ -67,7 +67,7 @@ Add cheap debug modes while developing:
 - Height/noise octave contribution.
 - Masks for foreground, midground, atmosphere, and highlights.
 
-Gate them behind `#define DEBUG_MODE 0` using the pack's numbering (0 final, 1 distance, 2 normals, 3 ids,
+Gate them behind a `debug_mode: u32` material uniform (default 0) using the pack's numbering (0 final, 1 distance, 2 normals, 3 ids,
 4 steps, 5 masks, 6 lighting terms); see `composition-and-debugging.md`.
 
 ## 5. Refinement Strategy

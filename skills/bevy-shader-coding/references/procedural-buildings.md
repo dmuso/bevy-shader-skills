@@ -4,7 +4,7 @@
 
 
 Use this route for architectural massing, towers, streets, windows, roof details and stable per-parcel variation.
-The complete starting point is `templates/procedural-city.glsl`. SDF and pattern helpers are in `wesl/sdf3d.wesl` and `wesl/pattern.wesl`.
+The starting point is [`templates/fullscreen_raymarch/`](../templates/fullscreen_raymarch/), a Bevy 0.20 `FullscreenMaterial` raymarch canvas. SDF and pattern helpers are in `wesl/sdf3d.wesl` and `wesl/pattern.wesl`.
 This shader renders implicit geometry; it does not export editable meshes or implement a full CGA rule engine.
 
 ## Contents
@@ -29,16 +29,45 @@ This shader renders implicit geometry; it does not export editable meshes or imp
 This is the massing hierarchy used in the template. It is inspired by grammar-based architecture, but it is a
 fixed procedural recipe rather than an implementation of the full rule language in the cited research.
 
+Helpers used below that are not in the `wesl/` library, ported to WGSL so the recipes compile as written:
+
+```wgsl
+fn dom_repeat_id(p: vec2<f32>, s: vec2<f32>) -> vec2<f32> {
+    return floor(p / s + 0.5);
+}
+
+fn building_profile(parcel: vec2<f32>, height_range: vec2<f32>, half_width_range: vec2<f32>) -> vec4<f32> {
+    let h = hash32(parcel);
+    return vec4<f32>(
+        mix(height_range.x, height_range.y, h.x * h.x),
+        mix(half_width_range.x, half_width_range.y, h.y),
+        mix(half_width_range.x, half_width_range.y, h.z),
+        floor(3.0 * hash12(parcel + vec2<f32>(83.0, 19.0))),
+    );
+}
+
+fn facade_window_mask(uv: vec2<f32>, fill_in: vec2<f32>, footprint: vec2<f32>) -> f32 {
+    let fill = clamp(fill_in, vec2<f32>(0.0), vec2<f32>(1.0));
+    let w = max(footprint, vec2<f32>(0.0001));
+    let a = uv + 0.5 * fill + 0.5 * w;
+    let b = uv + 0.5 * fill - 0.5 * w;
+    let ia = floor(a) * fill + min(fract(a), fill);
+    let ib = floor(b) * fill + min(fract(b), fill);
+    let coverage = clamp((ia - ib) / w, vec2<f32>(0.0), vec2<f32>(1.0));
+    return coverage.x * coverage.y;
+}
+```
+
 ## Stable parcels
 
-`buildingProfile` takes an integer ID and ordered ranges. It returns height, half-width, half-depth and a discrete
+`building_profile` takes an integer ID and ordered ranges. It returns height, half-width, half-depth and a discrete
 roof-style ID. Half-widths are not full facade widths. Keep the footprint plus podium margin below half the parcel
 spacing; changing the seed inputs changes the city, while camera movement does not.
 
-```glsl
-vec4 architecturalParcelProfile(vec2 worldXZ) {
-    vec2 parcel = domRepeatId(worldXZ, vec2(3.6));
-    return buildingProfile(parcel, vec2(2.8, 13.0), vec2(0.75, 1.13));
+```wgsl
+fn architectural_parcel_profile(world_xz: vec2<f32>) -> vec4<f32> {
+    var parcel: vec2<f32> = dom_repeat_id(world_xz, vec2<f32>(3.6));
+    return building_profile(parcel, vec2<f32>(2.8, 13.0), vec2<f32>(0.75, 1.13));
 }
 ```
 
@@ -52,10 +81,10 @@ Choose coordinates on the dominant facade plane: X-facing walls use Z/Y, Z-facin
 spacing before calling the filter. `footprint` must also be expressed in these cell units. Supply an explicit
 footprint in branches; do not call derivatives after a raymarch or inside material branches.
 
-```glsl
-float architecturalWindows(vec2 facadeMeters, vec2 footprintMeters) {
-    vec2 spacing = vec2(0.30, 0.43);
-    return facadeWindowMask(facadeMeters / spacing, vec2(0.62, 0.65), footprintMeters / spacing);
+```wgsl
+fn architectural_windows(facade_meters: vec2<f32>, footprint_meters: vec2<f32>) -> f32 {
+    var spacing: vec2<f32> = vec2<f32>(0.30, 0.43);
+    return facade_window_mask(facade_meters / spacing, vec2<f32>(0.62, 0.65), footprint_meters / spacing);
 }
 ```
 
@@ -70,7 +99,7 @@ random room brightness after filtering the window shape reintroduces flicker.
 
 ## Geometry and tracing
 
-The scene uses tested `sdBox`, `sdRoundBox` and `sdCapsule` primitives. Podium and setbacks are actual surfaces;
+The scene uses tested `sd_box`, `sd_round_box` and `sd_capsule` primitives. Podium and setbacks are actual surfaces;
 windows are material fields. A dark rectangle is not a recessed window. For close architecture, model cavities,
 frames, sills and balconies as geometry with appropriate distance bounds.
 
@@ -98,8 +127,8 @@ Warm windows are emissive color only. They do not illuminate neighboring buildin
 term in its material, not traced interior transmission or full scene reflections. Keep these limits explicit when
 using the template as a starting point for a product or architecture visualization.
 
-`DEBUG_MODE` 2 shows normals, 3 parcel IDs, 4 step cost and 5 filtered window coverage. All are compiled/rendered
-by the GPU harness, in addition to the beauty view. The numerical test checks periodicity and the filter's
+`debug_mode` 2 shows normals, 3 parcel IDs, 4 step cost and 5 filtered window coverage. All are rendered
+by the same Bevy pass, in addition to the beauty view. The numerical test checks periodicity and the filter's
 large-footprint mean. Sweep the camera across a parcel boundary to inspect temporal stability.
 
 ## Use cases and extensions
@@ -110,7 +139,7 @@ large-footprint mean. Sweep the camera across a parcel boundary to inspect tempo
   model close recesses, and provide real reflected surroundings.
 - **Residential district:** swap tower profiles for gabled roof primitives, smaller floor counts, larger setbacks
   and vegetation masks. Add a road/parcel generator if a non-grid layout is required.
-- **Ancient/alien architecture:** combine `domPolar`, columns, arches and bounded decorative repetition. Keep the
+- **Ancient/alien architecture:** combine `op_rep_polar`, columns, arches and bounded decorative repetition. Keep the
   same separation between layout, structural distance, material masks and lighting.
 
 ## Sources
@@ -120,6 +149,6 @@ large-footprint mean. Sweep the camera across a parcel boundary to inspect tempo
 - [Aliaga, Wonka et al., SIGGRAPH 2011 urban-modeling course](https://www.cs.purdue.edu/cgvlab/urban/sg_2011_course/contents.html):
   layout, building design, facades and the distinction between geometric generation and shading.
 - [Quilez, filterable procedurals](https://iquilezles.org/articles/filterableprocedurals/): analytic footprint
-  integration principle, reimplemented in `facadeWindowMask`.
+  integration principle, reimplemented in `facade_window_mask`.
 
 The local implementation is MIT; no third-party shader source is copied.

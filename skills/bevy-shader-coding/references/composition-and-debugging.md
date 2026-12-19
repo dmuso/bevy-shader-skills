@@ -45,16 +45,16 @@ For constructed objects (buildings, machines, tiled and modular props):
 
 ## Debugging Ritual
 
-When a shader fails visually, inspect fields instead of guessing. Every shader in this pack declares
-`#define DEBUG_MODE 0` (Shadertoy has no custom uniforms) and uses one numbering:
+When a shader fails visually, inspect fields instead of guessing. Give every shader in this pack a `debug_mode: u32`
+field in its material uniform (the starter templates already do) and use one numbering:
 
 | Mode | Shows | Library helper | Look for |
 |---|---|---|---|
 | 0 | final render | | |
-| 1 | distance field / contours (2D slice through a 3D scene) | `debugDistance(d)` | wrong signs, kinked blends, bad scale |
-| 2 | normals | `debugNormal(n)` | seams, noise, flipped faces |
-| 3 | material / cell ids | `debugIdColor(id)` | lost ids, repetition errors |
-| 4 | step count or depth | `debugHeat(steps / maxSteps)` | overshooting fields, wasted steps |
+| 1 | distance field / contours (2D slice through a 3D scene) | `debug_distance(d)` | wrong signs, kinked blends, bad scale |
+| 2 | normals | `debug_normal(n)` | seams, noise, flipped faces |
+| 3 | material / cell ids | `debug_id(id)` | lost ids, repetition errors |
+| 4 | step count or depth | `debug_steps(steps, max_steps)` / `heatmap(t)` | overshooting fields, wasted steps |
 | 5 | masks / density | grayscale or RGB-packed masks | hard edges, noisy masks |
 | 6 | lighting terms | key, fill, specular in R, G, B | missing shadows, AO on the sun |
 
@@ -84,13 +84,13 @@ This prevents the common mistake of remembering the final image but missing the 
 
 ## Common Failure Modes
 
-- Aspect distortion: coordinates divide by `iResolution.x` and `iResolution.y` inconsistently.
+- Aspect distortion: coordinates are scaled by the viewport width and height inconsistently (use `view.viewport.zw`, or the `resolution` uniform in `FullscreenMaterial`).
 - Dead noise: high-frequency noise is added before the large form works.
 - Mushy SDFs: smooth unions use a radius larger than the feature scale.
 - Lost material IDs: geometry distance and material assignment are separated incorrectly.
 - Shadow acne: epsilon is too small or not scaled by hit distance.
 - Flat composition: all objects have similar value and saturation.
-- Expensive loops: nested fbm inside raymarching inside shadow calls.
+- Expensive loops: nested fBm inside raymarching inside shadow calls.
 - Temporal shimmer: noise or thresholds change abruptly with time or distance.
 
 ## Quality Passes
@@ -103,7 +103,7 @@ Run these passes in order:
 - Light pass: key direction, fill, shadow softness, and rim are deliberate.
 - Atmosphere pass: distance, scale, and depth are clear.
 - Motion pass: animation has stable phase and loops if requested.
-- Performance pass: reduce octaves, step counts, shadow calls, and repeated map evaluations.
+- Performance pass: reduce octaves, step counts, shadow calls, and repeated `scene_map` evaluations.
 
 ## Response Pattern
 
@@ -113,5 +113,5 @@ When presenting a shader, include:
 - The complete code or the precise patch.
 - Debug controls or intermediate fields.
 - Tuning knobs.
-- Performance notes if raymarching, fbm, shadows, or volumetrics are involved.
+- Performance notes if raymarching, fBm, shadows, or volumetrics are involved.
 - Whether it was compile-checked (`scripts/wgsl_tools.py check`), and how.

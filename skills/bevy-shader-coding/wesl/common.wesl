@@ -18,19 +18,19 @@ fn dot2_v3(v: vec3<f32>) -> f32 {
     return dot(v, v);
 }
 
-/// Euclidean modulo for f32 (matches GLSL mod, unlike WGSL % which is truncated remainder).
+/// Euclidean modulo for f32 (floor-based modulo, unlike WGSL % which is a truncated remainder).
 /// @use repeating patterns, tiling, periodic animation
 fn mod_f32(x: f32, y: f32) -> f32 {
     return x - y * floor(x / y);
 }
 
-/// Euclidean modulo for vec2<f32> (matches GLSL mod).
+/// Euclidean modulo for vec2<f32> (floor-based modulo).
 /// @use 2D domain repetition, tiling
 fn mod_v2(x: vec2<f32>, y: vec2<f32>) -> vec2<f32> {
     return x - y * floor(x / y);
 }
 
-/// Euclidean modulo for vec3<f32> (matches GLSL mod).
+/// Euclidean modulo for vec3<f32> (floor-based modulo).
 /// @use 3D domain repetition, tiling
 fn mod_v3(x: vec3<f32>, y: vec3<f32>) -> vec3<f32> {
     return x - y * floor(x / y);
