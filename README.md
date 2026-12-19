@@ -3,6 +3,8 @@
 Coding-agent skills for writing, porting, debugging, and optimizing shaders in native **Bevy 0.20.1 (Rust) + WESL/WGSL** — including a `naga`-validated WESL/WGSL helper library, Bevy starter templates, graphics math references, and a Python 3 bundler/linter CLI.
 
 > **Credit & Attribution:** This repository is a Bevy + WGSL adaptation inspired by and adapted from **[gokayfem/shader-skills](https://github.com/gokayfem/shader-skills)** (originally built for GLSL ES 3.00 / Shadertoy / WebGL2). All graphics math references and helper library concepts are adapted from that project with gratitude under the MIT License.
+>
+> Gameplay readability and feedback-effect guidance in [`gameplay-readability.md`](skills/bevy-shader-coding/references/gameplay-readability.md) is adapted for Bevy 0.20.1 from ideas in **[ndragun92/gamedev-craft](https://github.com/ndragun92/gamedev-craft)** (MIT License, Copyright (c) 2026 Nemanja Dragun).
 
 ---
 
@@ -13,7 +15,7 @@ The skills are split into two layers:
 | Layer | Skill | Loaded when |
 |---|---|---|
 | **Entry point** | [`skills/bevy-shaders/`](skills/bevy-shaders/SKILL.md) | **Always**, for any shader or material work in a Bevy project (`.wesl`, `.wgsl`, `Material`, `Material2d`, `MaterialExtension`, `FullscreenMaterial`, `AsBindGroup`, `ShaderRef`, `ShaderType`, post-processing, custom render passes). Holds the Bevy 0.20.1 ground rules: coordinate systems, origins and axes, WESL imports, material and pass APIs, bind groups and uniform layout, the linear HDR color pipeline, and WGSL portability rules. It routes agents to specialist skills. |
-| **Specialist** | [`skills/bevy-shader-coding/`](skills/bevy-shader-coding/SKILL.md) | When the work is procedural: procedural art, SDFs, raymarching, noise, terrain, water, vegetation, buildings, or porting GLSL / Shadertoy. Ships the `wesl/` helper library, starter templates, `wgsl_tools.py`, and the graphics math references. |
+| **Specialist** | [`skills/bevy-shader-coding/`](skills/bevy-shader-coding/SKILL.md) | When the work is procedural: procedural art, SDFs, raymarching, noise, terrain, water, vegetation, buildings, or porting GLSL / Shadertoy. Also holds the gameplay readability guidance (outlines, hit flashes, bloom/emissive tuning, readable VFX). Ships the `wesl/` helper library, starter templates, `wgsl_tools.py`, and the graphics math and readability references. |
 
 More specialist skills can be added under `skills/` and listed in the entry point's routing table.
 
@@ -45,9 +47,14 @@ skills/
     │   ├── material_2d/                            # Custom Material2d (2D SDF + anti-aliasing)
     │   ├── material_3d/                            # Custom 3D Material (world-space fBm + linear HDR PBR)
     │   └── fullscreen_raymarch/                    # FullscreenMaterial raymarching canvas (Bevy equivalent of Shadertoy)
-    ├── references/                                 # 22 guides: Bevy integration, WGSL porting cheatsheet, library index + 19 graphics math guides
+    ├── references/                                 # 23 guides: Bevy integration, WGSL porting cheatsheet, library index + 20 graphics math and readability guides
+    │   ├── gameplay-readability.md                 # Gameplay readability: colour roles, emissive/Bloom/Hdr, hit & feedback VFX, A/B checks
     └── scripts/
         └── wgsl_tools.py                           # Python 3 stdlib CLI: list, search, bundle, check (+ naga), index
+docs/
+└── evaluations.md                                  # Trigger prompts and expected skill-loading behaviour
+scripts/
+└── check_skills.py                                 # Python 3 stdlib packaging check for every folder under skills/
 ```
 
 
@@ -120,8 +127,16 @@ python3 scripts/wgsl_tools.py check --require-naga
 python3 scripts/wgsl_tools.py index --check
 ```
 
+### Checking Skill Packaging (`scripts/check_skills.py`)
+
+From the repository root, `python3 scripts/check_skills.py` checks every folder under `skills/`: `SKILL.md` exists, the frontmatter parses, `name` matches the folder name, `description` is present, unique, and at most 1024 characters, and no upstream-repository references appear inside `skills/`.
+
+### Checking Skill Triggers (`docs/evaluations.md`)
+
+[docs/evaluations.md](docs/evaluations.md) lists manual trigger prompts and the expected loading behaviour: `bevy-shaders` loads for any shader or material task, `bevy-shader-coding` joins it for procedural, math, and gameplay-readability work, and non-shader Bevy/ECS tasks load neither.
+
 ---
 
 ## License
 
-MIT License — see [LICENSE](LICENSE). Includes attribution to the original [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills) repository.
+MIT License — see [LICENSE](LICENSE). Includes attribution to the original [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills) repository and to [ndragun92/gamedev-craft](https://github.com/ndragun92/gamedev-craft) (MIT License).

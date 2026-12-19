@@ -90,6 +90,7 @@ The WGSL / WESL portability rules are in `bevy-shaders`. The library provides re
 | `references/cinematic-shots.md` | framing motion and camera continuity |
 | `references/shader-workflow.md` | planning a complex shader end to end |
 | `references/composition-and-debugging.md` | diagnosing visual defects |
+| `references/gameplay-readability.md` | gameplay outlines, hit flashes, feedback VFX, bloom/emissive tuning, readable effects, A/B comparison of shader variants |
 | `references/formula-cookbook.md` | multi-step mathematical recipes |
 | `references/formula-code-couples-sdf.md` | equation-to-code couples for SDFs |
 | `references/formula-code-couples-terrain.md` | equation-to-code couples for terrain and atmosphere |
