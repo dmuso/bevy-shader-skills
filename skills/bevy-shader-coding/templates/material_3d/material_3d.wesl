@@ -1,10 +1,9 @@
-#import bevy_pbr::{
-    forward_io::VertexOutput,
-    mesh_view_bindings::{globals, view},
-}
-#import bevy_shader_coding::noise::{fbm3d}
-#import bevy_shader_coding::lighting::{shade_pbr, hemisphere_light, rim_light}
-#import bevy_shader_coding::debug::{debug_normal}
+import bevy_pbr::render::forward_io::VertexOutput;
+import bevy_pbr::render::mesh_view_bindings::{globals, view};
+
+import super::bevy_shader_coding::noise::{fbm3d};
+import super::bevy_shader_coding::lighting::{shade_pbr, hemisphere_light, rim_light};
+import super::bevy_shader_coding::debug::{debug_normal};
 
 struct Procedural3dParams {
     base_color: vec4<f32>,
@@ -15,7 +14,7 @@ struct Procedural3dParams {
     debug_mode: u32,
 }
 
-@group(2) @binding(0)
+@group(constants::MATERIAL_BIND_GROUP) @binding(0)
 var<uniform> params: Procedural3dParams;
 
 @fragment

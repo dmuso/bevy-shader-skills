@@ -1,10 +1,8 @@
-#define_import_path bevy_shader_coding::pattern
 
 //! pattern: box-filtered anti-aliased patterns (checker, grid, stripes), hex grids, bricks, and Truchet tiles.
 //! Compute derivative footprints (fwidth) in uniform control flow BEFORE branching.
 
-#import bevy_shader_coding::hash::{hash12}
-
+import super::hash::{hash12};
 /// Box-filtered anti-aliased checkerboard in [0, 1]. Pass w = fwidth(p) computed in uniform control flow.
 /// @use floors, chessboards, debug UV visualization, test patterns
 fn filtered_checker(p: vec2<f32>, w_in: vec2<f32>) -> f32 {

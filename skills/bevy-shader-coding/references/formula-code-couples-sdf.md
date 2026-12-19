@@ -786,7 +786,7 @@ trapezoid in (radius, height):  base disk radius r at y = 0, apex at y = h
 d = min(distance to the slanted side segment, distance to the base cap), negative only when inside both
 ```
 
-GLSL: use `sdCone(p, h, r)` (and `sdCappedCone` for frustums) from `wgsl/sdf3d.glsl`. They are exact, including the
+GLSL: use `sd_capped_cone` from `wesl/sdf3d.wesl` for frustums and capped cones (the original GLSL `sdCone` is not ported). They are exact, including the
 base cap. Older shortcuts that clamp y and measure horizontally report every point under the base as "inside" and the
 whole interior as 0, which breaks shadows, AO and smooth blends.
 
@@ -876,8 +876,8 @@ vec2 map(vec3 p) {
 Visual result:
 
 The closest surface wins and carries a material ID. This is the backbone for readable raymarched scenes and plugs
-directly into `raymarch`, `calcNormal`, `softShadow` and `calcAO` from `wgsl/raymarch.glsl`.
+directly into `raymarch`, `calc_normal`, `soft_shadow` and `calc_ao` from `wesl/raymarch.wesl`.
 
 Debug view:
 
-`debugIdColor(res.y)` from `wgsl/debug.glsl`.
+`debug_id` from `wesl/debug.wesl`.

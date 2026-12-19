@@ -1,4 +1,3 @@
-#define_import_path bevy_shader_coding::raymarch
 
 //! raymarch: analytic ray intersections (sphere, plane, AABB), sphere tracing, tetrahedral normals,
 //! soft shadows, and ambient occlusion.

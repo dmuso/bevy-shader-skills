@@ -19,8 +19,8 @@ are different layers. Start with a scalar field, inspect it, then compose it for
 
 ## Find the code
 
-All local implementations are in [`../glsl/noise.glsl`](../glsl/noise.glsl). Hashes come from
-[`../glsl/hash.glsl`](../glsl/hash.glsl). The snippets below call the tested library; bundle them before use.
+All local implementations are in [`../wesl/noise.wesl`](../wesl/noise.wesl). Hashes come from
+[`../wesl/hash.wesl`](../wesl/hash.wesl). The snippets below call the tested library; bundle them before use.
 
 | Image entry | Local GLSL | Dimensions shipped | Practical use cases |
 |---|---|---|---|

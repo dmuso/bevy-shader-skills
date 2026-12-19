@@ -1,4 +1,3 @@
-#define_import_path bevy_shader_coding::operators
 
 //! operators: boolean CSG, smooth blends, material-preserving min, rounding, shelling, extrusion, and revolution.
 

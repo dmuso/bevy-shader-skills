@@ -1,9 +1,7 @@
-#define_import_path bevy_shader_coding::atmosphere
 
 //! atmosphere: Rayleigh/Mie phase functions, procedural sky dome, sun disc, and exponential/height fog.
 
-#import bevy_shader_coding::common::{PI}
-
+import super::common::{PI};
 /// Rayleigh scattering phase function for cos_theta = dot(view_dir, sun_dir).
 /// @use atmospheric sky scattering, blue haze
 fn rayleigh_phase(cos_theta: f32) -> f32 {

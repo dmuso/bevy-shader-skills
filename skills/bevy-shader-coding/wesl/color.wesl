@@ -1,13 +1,11 @@
-#define_import_path bevy_shader_coding::color
 
 //! color: linear/sRGB conversions, procedural palettes, HSV, AgX/ACES tonemapping, and TPDF dither.
 //! Note: Bevy's StandardMaterial and Camera HDR pipeline already operate in linear space and apply
 //! AgX/ACES/TonyMcMapface tonemapping + sRGB encoding. Do NOT double-tonemap inside a Bevy Material
 //! unless you are writing a standalone un-tonemapped output pass.
 
-#import bevy_shader_coding::common::{TAU}
-#import bevy_shader_coding::hash::{hash22}
-
+import super::common::{TAU};
+import super::hash::{hash22};
 /// Approximate sRGB to linear conversion for hand-picked hex/CSS colors.
 /// @use decoding palette constants before lighting math
 fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {

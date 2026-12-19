@@ -5,7 +5,7 @@
 
 Use `templates/coastal-water.glsl` for shallow water with a visible seabed and shoreline. Use the existing
 `ocean.glsl` for open-water swell, filtered microdetail, curvature foam and atmospheric sun glitter. Reusable
-wave/optics functions are in `wgsl/water.glsl`. Quality depends on the target scene, resolution and rendering budget;
+wave/optics functions are in `wesl/water.wesl`. Quality depends on the target scene, resolution and rendering budget;
 there is no single shader that is highest quality in every setting.
 
 ## Contents

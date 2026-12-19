@@ -3,7 +3,7 @@
 > *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
 
 
-How to build shapes and patterns with `wgsl/`: the scene contract, which distances can be trusted for what,
+How to build shapes and patterns with `wesl/`: the scene contract, which distances can be trusted for what,
 blending, repetition, deformation, noise, and the WebGL pitfalls that break shaders on Shadertoy.
 
 ## Contents
@@ -182,7 +182,7 @@ before it drives color.
 
 ## Debugging fields
 
-Use the pack's `DEBUG_MODE` convention (see `wgsl/debug.glsl` and `composition-and-debugging.md`):
+Use the pack's `DEBUG_MODE` convention (see `wesl/debug.wesl` and `composition-and-debugging.md`):
 `0` final, `1` distance field, `2` normals, `3` material ids, `4` step count, `5` masks, `6` lighting terms.
 
 - `debugDistance(d)` on a 2D slice through the scene reveals wrong signs, bad scale and kinked blends.

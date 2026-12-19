@@ -4,7 +4,7 @@
 
 
 Use this route for architectural massing, towers, streets, windows, roof details and stable per-parcel variation.
-The complete starting point is `templates/procedural-city.glsl`. Library helpers are in `wgsl/architecture.glsl`.
+The complete starting point is `templates/procedural-city.glsl`. SDF and pattern helpers are in `wesl/sdf3d.wesl` and `wesl/pattern.wesl`.
 This shader renders implicit geometry; it does not export editable meshes or implement a full CGA rule engine.
 
 ## Contents

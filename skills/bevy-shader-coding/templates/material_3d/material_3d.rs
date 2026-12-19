@@ -1,13 +1,18 @@
-//! Starter Bevy 0.15/0.16 custom 3D Material with procedural world-space shading.
+//! Starter Bevy 0.20 custom 3D Material with procedural world-space shading.
 //! Outputs linear HDR color so Bevy's camera tonemapping (AgX/ACES/TonyMcMapface) and bloom work naturally.
+//!
+//! Asset layout (relative to the project's assets/ folder):
+//!   assets/shaders/material_3d.wesl                  <- material_3d.wesl from this folder
+//!   assets/shaders/bevy_shader_coding/*.wesl         <- the skill's wesl/ library modules
 
 use bevy::{
     prelude::*,
     reflect::TypePath,
-    render::render_resource::{AsBindGroup, ShaderRef, ShaderType},
+    render::render_resource::{AsBindGroup, ShaderType},
+    shader::ShaderRef,
 };
 
-pub const SHADER_ASSET_PATH: &str = "shaders/material_3d.wgsl";
+pub const SHADER_ASSET_PATH: &str = "shaders/material_3d.wesl";
 
 #[derive(Clone, Copy, Debug, ShaderType)]
 pub struct Procedural3dParams {

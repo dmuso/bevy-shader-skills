@@ -1,4 +1,3 @@
-#define_import_path bevy_shader_coding::hash
 
 //! hash: bit-exact integer hashes (PCG) and float wrappers for lattice IDs.
 //! Naming: hashNM returns N floats in [0, 1) from M float inputs (expected integer-valued).

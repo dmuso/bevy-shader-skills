@@ -583,7 +583,7 @@ Equation:
 display = T(exposure * hdr)       T = AgX (default), Khronos Neutral (palette-faithful), ACES (filmic contrast)
 ```
 
-GLSL: use `wgsl/tonemap.glsl`. Every tonemapper there takes linear HDR and returns linear [0,1]. `x / (1 + x)`
+GLSL: use `tonemap_aces` / `tonemap_agx` from `wesl/color.wesl`. Every tonemapper there takes linear HDR and returns linear [0,1]. `x / (1 + x)`
 looks grey (1.0 maps to 0.5) and shifts hue in highlights; avoid it for finished work.
 
 ```glsl
@@ -609,7 +609,7 @@ srgb = 12.92 c                      for c <= 0.0031308
 srgb = 1.055 c^(1/2.4) - 0.055      otherwise
 ```
 
-GLSL: `linearToSrgb` (and the inverse `srgbToLinear`) from `wgsl/color.glsl`. `pow(c, 1/2.2)` is visibly wrong near
+GLSL: `linear_to_srgb` (and the inverse `srgb_to_linear`) from `wesl/color.wesl`. `pow(c, 1/2.2)` is visibly wrong near
 black: linear 0.001 encodes to 0.013 with the exact curve but 0.043 with gamma 2.2, which lifts and fogs shadows.
 
 ```glsl
@@ -632,7 +632,7 @@ Equation:
 encoded += (u1 + u2 - 1) / 255        triangular PDF, +-1 LSB, added after encoding
 ```
 
-GLSL: `ditherTPDF(fragCoord, iFrame)` from `wgsl/post.glsl`.
+GLSL: `dither_tpdf(frag_xy, frame)` from `wesl/color.wesl`.
 
 ```glsl
 vec3 finalPixel(vec3 hdr, float exposure, vec2 fragCoord) {

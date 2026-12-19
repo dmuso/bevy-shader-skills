@@ -56,7 +56,7 @@ h = bilerp(h00, h10, h01, h11, s)
 
 GLSL:
 
-`hash12` is the integer PCG hash from `wgsl/hash.glsl` (bit-exact on every GPU; no sine).
+`hash12` is the integer PCG hash from `wesl/hash.wesl` (bit-exact on every GPU; no sine).
 
 ```glsl
 float smoothCell(vec2 p) {
@@ -468,7 +468,7 @@ Equation:
 fog *= exp(-falloff * y)
 ```
 
-GLSL (a cheap per-point version; the exact integral along the ray is `heightFog(ro, rd, t, a, b)` in `wgsl/volume.glsl`):
+GLSL (a cheap per-point version; the exact integral along the ray is `height_fog` in `wesl/atmosphere.wesl`):
 
 ```glsl
 float altitudeHaze(float dist, float y) {

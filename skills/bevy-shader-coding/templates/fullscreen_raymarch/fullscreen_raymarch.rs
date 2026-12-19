@@ -1,74 +1,65 @@
-//! Starter Bevy 0.15/0.16 fullscreen procedural raymarching canvas (the Bevy equivalent of Shadertoy).
-//! Uses a fullscreen Material2d quad so it requires zero render-graph boilerplate while supporting
-//! hot-reloading, custom uniforms, and Bevy's native HDR + AgX tonemapping pipeline.
+//! Starter Bevy 0.20 fullscreen procedural raymarching canvas (the Bevy equivalent of Shadertoy).
+//! Uses Bevy 0.20's FullscreenMaterial, which renders a fullscreen triangle in the Core3d
+//! post-process set before tonemapping, so the shader writes linear HDR and Bevy tonemaps it.
+//!
+//! Asset layout (relative to the project's assets/ folder):
+//!   assets/shaders/fullscreen_raymarch.wesl          <- fullscreen_raymarch.wesl from this folder
+//!   assets/shaders/bevy_shader_coding/*.wesl         <- the skill's wesl/ library modules
 
 use bevy::{
+    core_pipeline::fullscreen_material::{FullscreenMaterial, FullscreenMaterialPlugin},
     prelude::*,
-    reflect::TypePath,
-    render::render_resource::{AsBindGroup, ShaderRef, ShaderType},
-    sprite::{Material2d, Material2dPlugin},
+    render::{extract_component::ExtractComponent, render_resource::ShaderType, RenderApp},
+    shader::ShaderRef,
 };
 
-pub const SHADER_ASSET_PATH: &str = "shaders/fullscreen_raymarch.wgsl";
+pub const SHADER_ASSET_PATH: &str = "shaders/fullscreen_raymarch.wesl";
 
-#[derive(Clone, Copy, Debug, ShaderType)]
-pub struct RaymarchParams {
-    pub resolution: Vec2, // 8 bytes
-    pub focal: f32,       // 4 bytes
-    pub debug_mode: u32,  // 4 bytes -> 16 bytes aligned
+/// Camera component holding the raymarch settings uniform.
+/// Layout must match RaymarchSettings in fullscreen_raymarch.wesl (32 bytes).
+#[derive(Component, ExtractComponent, Clone, Copy, Debug, Default, ShaderType)]
+#[extract_app(RenderApp)]
+pub struct RaymarchSettings {
+    pub resolution: Vec2, //  8 bytes (offset 0)
+    pub time: f32,        //  4 bytes (offset 8)
+    pub focal: f32,       //  4 bytes (offset 12)
+    pub debug_mode: u32,  //  4 bytes (offset 16)
+    pub _padding: Vec3,   // 12 bytes (offset 20) -> total 32 bytes (multiple of 16)
 }
 
-#[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
-pub struct FullscreenRaymarchMaterial {
-    #[uniform(0)]
-    pub params: RaymarchParams,
-}
-
-impl Material2d for FullscreenRaymarchMaterial {
+impl FullscreenMaterial for RaymarchSettings {
     fn fragment_shader() -> ShaderRef {
         SHADER_ASSET_PATH.into()
     }
 }
 
-#[derive(Component)]
-struct FullscreenQuad;
-
 pub fn plugin(app: &mut App) {
-    app.add_plugins(Material2dPlugin::<FullscreenRaymarchMaterial>::default())
+    app.add_plugins(FullscreenMaterialPlugin::<RaymarchSettings>::default())
         .add_systems(Startup, setup)
-        .add_systems(Update, fit_quad_to_window);
+        .add_systems(Update, update_settings);
 }
 
-fn setup(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<FullscreenRaymarchMaterial>>,
-) {
-    commands.spawn(Camera2d);
+fn setup(mut commands: Commands) {
     commands.spawn((
-        FullscreenQuad,
-        Mesh2d(meshes.add(Rectangle::new(1.0, 1.0))),
-        MeshMaterial2d(materials.add(FullscreenRaymarchMaterial {
-            params: RaymarchParams {
-                resolution: Vec2::new(1280.0, 720.0),
-                focal: 1.8,
-                debug_mode: 0,
-            },
-        })),
+        Camera3d::default(),
+        RaymarchSettings {
+            resolution: Vec2::new(1280.0, 720.0),
+            time: 0.0,
+            focal: 1.8,
+            debug_mode: 0,
+            ..default()
+        },
     ));
 }
 
-fn fit_quad_to_window(
-    windows: Query<&Window>,
-    mut quad_q: Query<&mut Transform, With<FullscreenQuad>>,
-    mut materials: ResMut<Assets<FullscreenRaymarchMaterial>>,
+fn update_settings(
+    window: Single<&Window>,
+    time: Res<Time>,
+    mut settings: Query<&mut RaymarchSettings>,
 ) {
-    let Ok(window) = windows.single() else { return };
-    let res = Vec2::new(window.width(), window.height());
-    for mut transform in &mut quad_q {
-        transform.scale = Vec3::new(res.x, res.y, 1.0);
-    }
-    for (_, mat) in materials.iter_mut() {
-        mat.params.resolution = res;
+    let resolution = Vec2::new(window.width(), window.height());
+    for mut s in &mut settings {
+        s.resolution = resolution;
+        s.time = time.elapsed_secs();
     }
 }

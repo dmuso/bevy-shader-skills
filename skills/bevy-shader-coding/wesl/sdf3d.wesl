@@ -1,11 +1,9 @@
-#define_import_path bevy_shader_coding::sdf3d
 
 //! sdf3d: 3D signed distance primitives centered at the origin (negative inside).
 //! Tags: @exact true Euclidean distance, @bound never overestimates, @approx exact zero-set.
 //! Formulas follow Inigo Quilez's 3D distance catalog.
 
-#import bevy_shader_coding::common::{dot2_v3}
-
+import super::common::{dot2_v3};
 /// Sphere of radius r.
 /// @exact
 /// @use planets, bubbles, balls, joints, bounding volumes

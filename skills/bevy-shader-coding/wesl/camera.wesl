@@ -1,4 +1,3 @@
-#define_import_path bevy_shader_coding::camera
 
 //! camera: Bevy-friendly UV conversion, look-at camera basis, and primary ray generation.
 //! Note: Bevy mesh/fullscreen UVs have (0, 0) at top-left and +Y downward, while 3D world space is right-handed +Y up.

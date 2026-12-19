@@ -1,20 +1,20 @@
-# Bevy WGSL Library Index
+# Bevy WESL/WGSL Library Index
 
-Auto-generated from `skills/bevy-shader-coding/wgsl/*.wgsl` via `python3 scripts/wgsl_tools.py index`.
-Contains **136 documented WGSL functions across 15 modules**.
+Auto-generated from `skills/bevy-shader-coding/wesl/*.wesl` via `python3 scripts/wgsl_tools.py index`.
+Contains **136 documented functions across 15 modules**.
 
 
-Import any function in a Bevy WGSL shader with:
+Import any function in a Bevy 0.20 WESL shader (with the library copied to `assets/shaders/bevy_shader_coding/`) with:
 
-```wgsl
-#import bevy_shader_coding::<module>::{fn_a, fn_b}
+```wesl
+import super::bevy_shader_coding::<module>::{fn_a, fn_b};
 ```
 
-Or bundle dependencies into a single standalone `.wgsl` file with `python3 scripts/wgsl_tools.py bundle <shader.wgsl> -o out.wgsl`.
+Or bundle dependencies into a single standalone plain WGSL file with `python3 scripts/wgsl_tools.py bundle <shader.wesl> -o out.wgsl`.
 
 ## `bevy_shader_coding::common`
 
-common: mathematical constants, Euclidean modulo, 2D rotation, remapping, and shaping functions. Target: WGSL (Bevy / wgpu / naga). MIT licensed; adapted from gokayfem/shader-skills.
+common: mathematical constants, Euclidean modulo, 2D rotation, remapping, and shaping functions. Target: WESL/WGSL (Bevy 0.20+ / wgpu / naga). MIT licensed; adapted from gokayfem/shader-skills.
 
 | Function | Exactness | Uses / Summary |
 |---|---|---|

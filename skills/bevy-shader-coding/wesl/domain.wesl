@@ -1,10 +1,8 @@
-#define_import_path bevy_shader_coding::domain
 
 //! domain: coordinate folds, infinite & limited repetition, polar repetition, twist, and bend.
 //! Note: twist and bend are non-isometric; divide the resulting distance or lower raymarch step_scale.
 
-#import bevy_shader_coding::common::{TAU, rot2}
-
+import super::common::{TAU, rot2};
 /// Infinite 3D domain repetition with cell period s. Returns local coordinate in [-s/2, s/2].
 /// @use endless grids, columns, procedural cities (check neighbors if cells differ!)
 fn op_rep(p: vec3<f32>, s: vec3<f32>) -> vec3<f32> {

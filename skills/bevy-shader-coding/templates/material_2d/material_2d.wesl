@@ -1,11 +1,10 @@
-#import bevy_sprite::{
-    mesh2d_vertex_output::VertexOutput,
-    mesh2d_view_bindings::globals,
-}
-#import bevy_shader_coding::common::{rot2}
-#import bevy_shader_coding::sdf2d::{sd_hexagon, sd_circle}
-#import bevy_shader_coding::operators::{op_smooth_union}
-#import bevy_shader_coding::debug::{debug_distance}
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+
+import super::bevy_shader_coding::common::{rot2};
+import super::bevy_shader_coding::sdf2d::{sd_hexagon, sd_circle};
+import super::bevy_shader_coding::operators::{op_smooth_union};
+import super::bevy_shader_coding::debug::{debug_distance};
 
 struct Procedural2dParams {
     color_a: vec4<f32>,
@@ -15,7 +14,7 @@ struct Procedural2dParams {
     debug_mode: u32,
 }
 
-@group(2) @binding(0)
+@group(constants::MATERIAL_BIND_GROUP) @binding(0)
 var<uniform> params: Procedural2dParams;
 
 @fragment

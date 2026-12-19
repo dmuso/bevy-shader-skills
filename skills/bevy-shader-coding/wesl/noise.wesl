@@ -1,11 +1,9 @@
-#define_import_path bevy_shader_coding::noise
 
 //! noise: value, gradient (Perlin-style), simplex, Voronoi, fBm, ridged, billow, domain warp, and curl flow.
 //! Built on bit-exact PCG integer hashes from bevy_shader_coding::hash.
 
-#import bevy_shader_coding::common::{TAU}
-#import bevy_shader_coding::hash::{hash12, hash13, hash22, hash33}
-
+import super::common::{TAU};
+import super::hash::{hash12, hash13, hash22, hash33};
 /// C2-continuous quintic fade 6t^5 - 15t^4 + 10t^3 for 2D.
 fn quintic_fade2(f: vec2<f32>) -> vec2<f32> {
     return f * f * f * (f * (f * 6.0 - 15.0) + 10.0);

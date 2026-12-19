@@ -1,10 +1,8 @@
-#define_import_path bevy_shader_coding::lighting
 
 //! lighting: physically based GGX BRDF, Schlick Fresnel, wrap diffuse, hemisphere ambient,
 //! subsurface translucency, and rim lighting in linear HDR space.
 
-#import bevy_shader_coding::common::{PI}
-
+import super::common::{PI};
 /// Schlick Fresnel approximation. f0 = vec3(0.04) for dielectrics, albedo for metals.
 /// @use PBR specular, water reflections, rim sheen
 fn fresnel_schlick(cos_theta: f32, f0: vec3<f32>) -> vec3<f32> {

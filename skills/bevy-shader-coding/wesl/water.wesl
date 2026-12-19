@@ -1,4 +1,3 @@
-#define_import_path bevy_shader_coding::water
 
 //! water: Gerstner wave displacement & normals, Beer-Lambert depth absorption, water Fresnel, and foam masks.
 

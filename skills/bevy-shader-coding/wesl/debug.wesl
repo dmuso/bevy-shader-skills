@@ -1,9 +1,7 @@
-#define_import_path bevy_shader_coding::debug
 
 //! debug: visual diagnostic modes for SDFs, normals, material IDs, raymarch step budgets, and heatmaps.
 
-#import bevy_shader_coding::color::{hsv_to_rgb}
-
+import super::color::{hsv_to_rgb};
 /// Visualize a signed distance value: warm outside, cool inside, with crisp iso-contours and white zero line.
 /// @use inspecting SDF Lipschitz violations, over-stepping, and exactness
 fn debug_distance(d: f32) -> vec3<f32> {

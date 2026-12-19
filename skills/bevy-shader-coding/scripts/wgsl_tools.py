@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Tools for the bevy-shader-coding WGSL library. Python 3 standard library only.
+"""Tools for the bevy-shader-coding WESL/WGSL library (Bevy 0.20+). Python 3 standard library only.
 
 Commands:
-  list                     list all WGSL modules and their exported functions
-  search TERM...           search WGSL functions and references by name, summary, or @use tags
-  bundle SHADER [-o OUT]   inline #import bevy_shader_coding::<mod> into a single WGSL file
-  check [FILES...]         lint WGSL/Bevy rules and validate with naga CLI (if installed)
+  list                     list all library modules and their exported functions
+  search TERM...           search library functions and references by name, summary, or @use tags
+  bundle SHADER [-o OUT]   inline WESL imports of library modules into a single plain WGSL file
+  check [FILES...]         lint WESL/WGSL/Bevy 0.20 rules and validate with naga CLI (if installed)
   index [--check]          regenerate references/library-index.md (or fail if stale)
 """
 
@@ -22,7 +22,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
-WGSL_DIR = SKILL_DIR / "wgsl"
+LIB_DIR = SKILL_DIR / "wesl"
+SHADER_GLOBS = ("*.wesl", "*.wgsl")
 REF_DIR = SKILL_DIR / "references"
 TEMPLATE_DIR = SKILL_DIR / "templates"
 INDEX_PATH = REF_DIR / "library-index.md"
@@ -45,12 +46,30 @@ MODULE_ORDER = [
     "debug",
 ]
 
+# Bevy 0.20 WESL imports of library modules. Templates live in assets/shaders/ with the library
+# copied to assets/shaders/bevy_shader_coding/, so they use "super::". Modules inside the library
+# folder import siblings with "super::" too. Absolute asset paths are also accepted.
 IMPORT_RE = re.compile(
-    r"^#import\s+bevy_shader_coding::(\w+)(?:::(?:\{[^}]*\}|\w+))?\s*$",
+    r"^import\s+(?:(?:super::)+|/)(?:bevy_shader_coding::)?(\w+)(?:::(?:\{[\s\S]*?\}|\w+))?\s*;\s*$",
     re.MULTILINE,
 )
-DEFINE_PATH_RE = re.compile(r"^#define_import_path\s+bevy_shader_coding::(\w+)\s*$", re.MULTILINE)
-BEVY_IMPORT_RE = re.compile(r"^#import\s+bevy_\w+[\s\S]*?(?:\}|\w+)\s*$", re.MULTILINE)
+# Any WESL import statement (engine modules such as bevy_pbr::..., or library modules).
+WESL_IMPORT_RE = re.compile(r"^import\s+[\s\S]*?;\s*$", re.MULTILINE)
+WESL_ENGINE_IMPORT_RE = re.compile(r"^import\s+bevy_\w+[\s\S]*?;\s*$", re.MULTILINE)
+
+# naga_oil syntax used by Bevy <= 0.19; removed in Bevy 0.20.
+NAGA_OIL_LEFTOVERS = [
+    (re.compile(r"^\s*#import\b", re.M), "naga_oil '#import' directive (Bevy 0.20 uses WESL: 'import bevy_pbr::render::forward_io::VertexOutput;')"),
+    (re.compile(r"^\s*#define_import_path\b", re.M), "naga_oil '#define_import_path' (removed in Bevy 0.20; module paths come from the asset path)"),
+    (re.compile(r"^\s*#ifdef\b|^\s*#ifndef\b|^\s*#else\b|^\s*#endif\b", re.M), "naga_oil conditional (Bevy 0.20 uses WESL '@if(...)')"),
+    (re.compile(r"#\{\w+\}"), "naga_oil '#{CONST}' substitution (Bevy 0.20 uses 'constants::NAME', e.g. '@group(constants::MATERIAL_BIND_GROUP)')"),
+]
+OLD_BEVY_IMPORTS = [
+    (re.compile(r"\bimport\s+bevy_sprite::"), "old 'bevy_sprite::' shader module path (Bevy 0.20 2D materials use 'bevy_sprite_render::mesh2d::...')"),
+    (re.compile(r"\bimport\s+bevy_pbr::(?:forward_io|mesh_view_bindings|mesh_view_types|view_transformations|pbr_fragment|pbr_functions|pbr_types)\b"), "old bevy_pbr module path (Bevy 0.20 moved these under 'bevy_pbr::render::...')"),
+    (re.compile(r"\bmesh2d_vertex_output\b|\bmesh2d_view_bindings\b"), "old mesh2d module name (Bevy 0.20 uses 'bevy_sprite_render::mesh2d::vertex_output' / 'view_bindings')"),
+    (re.compile(r"@group\(\s*2\s*\)"), "hard-coded bind group 2 (Bevy 0.20 material examples use '@group(constants::MATERIAL_BIND_GROUP)'; FullscreenMaterial uses '@group(0) @binding(2)')"),
+]
 
 GLSL_LEFTOVERS = [
     (re.compile(r"\b(?:vec2|vec3|vec4|ivec2|ivec3|ivec4|uvec2|uvec3|uvec4|mat2|mat3|mat4)\s*\("), "GLSL vector/matrix constructor (use vec2<f32>(...), mat3x3<f32>(...), etc.)"),
@@ -77,6 +96,10 @@ struct VertexOutput {
     @location(0) world_position: vec4<f32>,
     @location(1) world_normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
+}
+struct FullscreenVertexOutput {
+    @builtin(position) position: vec4<f32>,
+    @location(0) uv: vec2<f32>,
 }
 @group(0) @binding(0) var<uniform> view: View;
 @group(0) @binding(1) var<uniform> globals: Globals;
@@ -153,7 +176,7 @@ def parse_module_docs(path: Path) -> tuple[str, list[FnDoc]]:
 
 
 def load_all_modules() -> dict[str, Path]:
-    return {p.stem: p for p in sorted(WGSL_DIR.glob("*.wgsl"))}
+    return {p.stem: p for p in sorted(LIB_DIR.glob("*.wesl"))}
 
 
 def resolve_imports_recursive(code: str, mods: dict[str, Path], visited: list[str]) -> None:
@@ -177,12 +200,10 @@ def bundle_code(shader_text: str, mods: dict[str, Path], include_self_mod: str |
     parts: list[str] = []
     for dep in visited:
         raw = mods[dep].read_text(encoding="utf-8")
-        cleaned = DEFINE_PATH_RE.sub("", raw)
-        cleaned = IMPORT_RE.sub("", cleaned).strip()
+        cleaned = IMPORT_RE.sub("", raw).strip()
         parts.append(f"// === bevy_shader_coding::{dep} ===\n{cleaned}")
 
-    main_cleaned = DEFINE_PATH_RE.sub("", shader_text)
-    main_cleaned = IMPORT_RE.sub("", main_cleaned).strip()
+    main_cleaned = IMPORT_RE.sub("", shader_text).strip()
     parts.append(main_cleaned)
     return "\n\n".join(parts) + "\n"
 
@@ -201,10 +222,29 @@ def lint_file(path: Path, is_library: bool) -> list[str]:
     text = path.read_text(encoding="utf-8")
     errors: list[str] = []
 
-    if is_library:
-        expected = f"#define_import_path bevy_shader_coding::{path.stem}"
-        if expected not in text:
-            errors.append(f"{path}: missing '{expected}'")
+    for pattern, msg in NAGA_OIL_LEFTOVERS + OLD_BEVY_IMPORTS:
+        for m in pattern.finditer(text):
+            line_no = text[: m.start()].count("\n") + 1
+            errors.append(f"{path}:{line_no}: {msg}")
+
+    # WESL requires imports to come before any declaration.
+    seen_decl = False
+    in_import = False
+    for idx, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if not s or s.startswith("//"):
+            continue
+        if in_import:
+            if ";" in s:
+                in_import = False
+            continue
+        if s.startswith("import "):
+            if seen_decl:
+                errors.append(f"{path}:{idx}: WESL imports must come before any declaration")
+            if ";" not in s:
+                in_import = True
+            continue
+        seen_decl = True
 
     code_only = strip_line_comments(text)
     for pattern, msg in GLSL_LEFTOVERS:
@@ -225,13 +265,18 @@ def lint_file(path: Path, is_library: bool) -> list[str]:
 
 def validate_with_naga(path: Path, mods: dict[str, Path], naga_bin: str) -> str | None:
     text = path.read_text(encoding="utf-8")
-    is_lib = path.parent.resolve() == WGSL_DIR.resolve()
+    is_lib = path.parent.resolve() == LIB_DIR.resolve()
     bundled = bundle_code(text, mods, include_self_mod=path.stem if is_lib else None)
 
-    has_bevy_imports = bool(BEVY_IMPORT_RE.search(bundled))
-    bundled = BEVY_IMPORT_RE.sub("", bundled)
+    has_bevy_imports = bool(WESL_ENGINE_IMPORT_RE.search(bundled))
+    bundled = WESL_IMPORT_RE.sub("", bundled)
+    # The constants:: namespace is injected by Bevy 0.20's shader cache; rewrite it for naga.
+    uses_material_group = "constants::MATERIAL_BIND_GROUP" in bundled
+    bundled = bundled.replace("constants::MATERIAL_BIND_GROUP", "MATERIAL_BIND_GROUP")
 
     prelude = ""
+    if uses_material_group:
+        prelude += "const MATERIAL_BIND_GROUP: u32 = 2u;\n"
     if has_bevy_imports:
         prelude += BEVY_STUB_PRELUDE
     code_nc = strip_line_comments(bundled)
@@ -259,17 +304,17 @@ def validate_with_naga(path: Path, mods: dict[str, Path], naga_bin: str) -> str 
 def generate_index(mods: dict[str, Path]) -> str:
     ordered = [m for m in MODULE_ORDER if m in mods] + [m for m in sorted(mods) if m not in MODULE_ORDER]
     lines = [
-        "# Bevy WGSL Library Index",
+        "# Bevy WESL/WGSL Library Index",
         "",
-        "Auto-generated from `skills/bevy-shader-coding/wgsl/*.wgsl` via `python3 scripts/wgsl_tools.py index`.",
+        "Auto-generated from `skills/bevy-shader-coding/wesl/*.wesl` via `python3 scripts/wgsl_tools.py index`.",
         "",
-        "Import any function in a Bevy WGSL shader with:",
+        "Import any function in a Bevy 0.20 WESL shader (with the library copied to `assets/shaders/bevy_shader_coding/`) with:",
         "",
-        "```wgsl",
-        "#import bevy_shader_coding::<module>::{fn_a, fn_b}",
+        "```wesl",
+        "import super::bevy_shader_coding::<module>::{fn_a, fn_b};",
         "```",
         "",
-        "Or bundle dependencies into a single standalone `.wgsl` file with `python3 scripts/wgsl_tools.py bundle <shader.wgsl> -o out.wgsl`.",
+        "Or bundle dependencies into a single standalone plain WGSL file with `python3 scripts/wgsl_tools.py bundle <shader.wesl> -o out.wgsl`.",
         "",
     ]
     total_fns = 0
@@ -289,7 +334,7 @@ def generate_index(mods: dict[str, Path]) -> str:
                 info = f"{info} *Use: {d.uses}*" if info else f"*Use: {d.uses}*"
             lines.append(f"| `{d.signature}` | {d.exactness} | {info} |")
         lines.append("")
-    lines.insert(3, f"Contains **{total_fns} documented WGSL functions across {len(ordered)} modules**.")
+    lines.insert(3, f"Contains **{total_fns} documented functions across {len(ordered)} modules**.")
     lines.insert(4, "")
     return "\n".join(lines)
 
@@ -315,7 +360,7 @@ def cmd_search(mods: dict[str, Path], terms: list[str]) -> int:
             hay = f"{mod} {d.name} {d.signature} {d.summary} {d.uses}".lower()
             if all(t in hay for t in q):
                 hits += 1
-                print(f"[wgsl/{mod}.wgsl] {d.signature}")
+                print(f"[{mods[mod].parent.name}/{mods[mod].name}] {d.signature}")
                 if d.summary:
                     print(f"    {d.summary}")
                 if d.uses:
@@ -347,9 +392,10 @@ def cmd_check(mods: dict[str, Path], files: list[Path], require_naga: bool) -> i
     if files:
         targets = files
     else:
-        targets.extend(sorted(WGSL_DIR.glob("*.wgsl")))
-        if TEMPLATE_DIR.exists():
-            targets.extend(sorted(TEMPLATE_DIR.rglob("*.wgsl")))
+        for g in SHADER_GLOBS:
+            targets.extend(sorted(LIB_DIR.glob(g)))
+            if TEMPLATE_DIR.exists():
+                targets.extend(sorted(TEMPLATE_DIR.rglob(g)))
 
     naga_bin = find_naga()
     if require_naga and not naga_bin:
@@ -359,7 +405,7 @@ def cmd_check(mods: dict[str, Path], files: list[Path], require_naga: bool) -> i
     all_errors: list[str] = []
     naga_ok = 0
     for p in targets:
-        is_lib = p.parent.resolve() == WGSL_DIR.resolve()
+        is_lib = p.parent.resolve() == LIB_DIR.resolve()
         all_errors.extend(lint_file(p, is_library=is_lib))
         if naga_bin:
             err = validate_with_naga(p, mods, naga_bin)
@@ -375,7 +421,7 @@ def cmd_check(mods: dict[str, Path], files: list[Path], require_naga: bool) -> i
         return 1
 
     naga_msg = f" (naga validated {naga_ok}/{len(targets)})" if naga_bin else " (static lint only; install naga-cli for compiler validation)"
-    print(f"OK: {len(targets)} WGSL files passed all checks{naga_msg}.")
+    print(f"OK: {len(targets)} shader files passed all checks{naga_msg}.")
     return 0
 
 

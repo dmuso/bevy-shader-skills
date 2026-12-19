@@ -1,11 +1,9 @@
-#define_import_path bevy_shader_coding::sdf2d
 
 //! sdf2d: 2D signed distance primitives centered at the origin (negative inside).
 //! Suitable for Material2d UI/HUD effects, procedural decals, and 3D extrusion/revolution profiles.
 //! Formulas follow Inigo Quilez's 2D distance catalog.
 
-#import bevy_shader_coding::common::{dot2_v2}
-
+import super::common::{dot2_v2};
 /// Circle of radius r.
 /// @exact
 /// @use dots, suns, bubbles, UI badges, rings

@@ -1,14 +1,20 @@
-//! Starter Bevy 0.15/0.16 custom Material2d with 16-byte aligned uniforms (WebGPU/WGSL safe).
-//! Place material_2d.wgsl at assets/shaders/material_2d.wgsl (and register library modules if using #import).
+//! Starter Bevy 0.20 custom Material2d with 16-byte aligned uniforms (WebGPU/WGSL safe).
+//!
+//! Asset layout (relative to the project's assets/ folder):
+//!   assets/shaders/material_2d.wesl                  <- material_2d.wesl from this folder
+//!   assets/shaders/bevy_shader_coding/*.wesl         <- the skill's wesl/ library modules
+//! The shader imports library modules with "import super::bevy_shader_coding::<module>::...;".
+//! Alternatively bundle the shader into one standalone file with scripts/wgsl_tools.py bundle.
 
 use bevy::{
     prelude::*,
     reflect::TypePath,
-    render::render_resource::{AsBindGroup, ShaderRef, ShaderType},
-    sprite::{Material2d, Material2dPlugin},
+    render::render_resource::{AsBindGroup, ShaderType},
+    shader::ShaderRef,
+    sprite_render::{Material2d, Material2dPlugin},
 };
 
-pub const SHADER_ASSET_PATH: &str = "shaders/material_2d.wgsl";
+pub const SHADER_ASSET_PATH: &str = "shaders/material_2d.wesl";
 
 #[derive(Clone, Copy, Debug, ShaderType)]
 pub struct Procedural2dParams {
@@ -58,11 +64,11 @@ fn setup(
 }
 
 fn sync_resolution(
-    windows: Query<&Window>,
+    window: Single<&Window>,
     mut materials: ResMut<Assets<Procedural2dMaterial>>,
 ) {
-    let Ok(window) = windows.single() else { return };
+    let resolution = Vec2::new(window.width(), window.height());
     for (_, mat) in materials.iter_mut() {
-        mat.params.resolution = Vec2::new(window.width(), window.height());
+        mat.params.resolution = resolution;
     }
 }

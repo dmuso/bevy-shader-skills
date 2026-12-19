@@ -1,29 +1,32 @@
-#import bevy_sprite::{
-    mesh2d_vertex_output::VertexOutput,
-    mesh2d_view_bindings::globals,
-}
-#import bevy_shader_coding::common::{rot2}
-#import bevy_shader_coding::camera::{uv_bevy_y_up, make_camera, camera_ray}
-#import bevy_shader_coding::sdf3d::{sd_sphere, sd_torus, sd_plane}
-#import bevy_shader_coding::operators::{op_smooth_union, op_min_mat}
-#import bevy_shader_coding::raymarch::{raymarch, calc_normal, soft_shadow, calc_ao}
-#import bevy_shader_coding::lighting::{shade_pbr, hemisphere_light}
-#import bevy_shader_coding::atmosphere::{sky_gradient, exp_fog}
-#import bevy_shader_coding::debug::{debug_normal, debug_id, debug_steps}
-
-struct RaymarchParams {
+// Fullscreen procedural raymarching canvas using Bevy 0.20's FullscreenMaterial.
+// FullscreenMaterial binds, at @group(0): 0 = previous pass texture, 1 = sampler,
+// 2 = the FullscreenMaterial component uniform (dynamic offset). It does not bind
+// Bevy's view globals, so time and viewport size are passed in the uniform.
+import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
+import super::bevy_shader_coding::common::{rot2};
+import super::bevy_shader_coding::camera::{uv_bevy_y_up, make_camera, camera_ray};
+import super::bevy_shader_coding::sdf3d::{sd_sphere, sd_torus, sd_plane};
+import super::bevy_shader_coding::operators::{op_smooth_union, op_min_mat};
+import super::bevy_shader_coding::raymarch::{raymarch, calc_normal, soft_shadow, calc_ao};
+import super::bevy_shader_coding::lighting::{shade_pbr, hemisphere_light};
+import super::bevy_shader_coding::atmosphere::{sky_gradient, exp_fog};
+import super::bevy_shader_coding::debug::{debug_normal, debug_id, debug_steps};
+struct RaymarchSettings {
     resolution: vec2<f32>,
+    time: f32,
     focal: f32,
     debug_mode: u32,
+    // Keeps the uniform struct size a multiple of 16 bytes.
+    _padding: vec3<f32>,
 }
 
-@group(2) @binding(0)
-var<uniform> params: RaymarchParams;
+@group(0) @binding(2)
+var<uniform> settings: RaymarchSettings;
 
 /// Scene SDF contract required by bevy_shader_coding::raymarch.
 /// Returns vec2(signed_distance, material_id).
 fn scene_map(p: vec3<f32>) -> vec2<f32> {
-    let t = globals.time;
+    let t = settings.time;
     let d_ground = sd_plane(p, vec3<f32>(0.0, 1.0, 0.0), 0.0);
 
     var q = p - vec3<f32>(0.0, 1.0, 0.0);
@@ -37,13 +40,13 @@ fn scene_map(p: vec3<f32>) -> vec2<f32> {
 }
 
 @fragment
-fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
-    let uv = uv_bevy_y_up(in.uv, params.resolution);
-    let t = globals.time;
+fn fragment(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
+    let uv = uv_bevy_y_up(in.uv, settings.resolution);
+    let t = settings.time;
 
     let eye = vec3<f32>(sin(t * 0.25) * 4.0, 1.8, cos(t * 0.25) * 4.0);
     let cam = make_camera(eye, vec3<f32>(0.0, 0.8, 0.0), 0.0);
-    let rd = camera_ray(cam, uv, params.focal);
+    let rd = camera_ray(cam, uv, settings.focal);
 
     let sun_dir = normalize(vec3<f32>(0.6, 0.55, 0.45));
     let zenith = vec3<f32>(0.09, 0.22, 0.52);
@@ -51,7 +54,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let sun_col = vec3<f32>(3.2, 2.7, 2.1);
 
     let hit = raymarch(eye, rd, 0.01, 60.0, 96, 1.0);
-    if (params.debug_mode == 4u) {
+    if (settings.debug_mode == 4u) {
         return vec4<f32>(debug_steps(hit.steps, 96), 1.0);
     }
 
@@ -60,10 +63,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let p = eye + rd * hit.t;
         let n = calc_normal(p, 0.001 * hit.t);
 
-        if (params.debug_mode == 2u) {
+        if (settings.debug_mode == 2u) {
             return vec4<f32>(debug_normal(n), 1.0);
         }
-        if (params.debug_mode == 3u) {
+        if (settings.debug_mode == 3u) {
             return vec4<f32>(debug_id(hit.mat_id), 1.0);
         }
 

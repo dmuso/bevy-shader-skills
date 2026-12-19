@@ -42,7 +42,7 @@ By contrast, an `upright-cards` baseline rotates a single front slice around Y t
 
 ## Two-band LOD and shared wind
 
-Select near 3D meshes versus far parallax impostors per instance using `projectedErrorPx` from `wgsl/camera.glsl`:
+Select near 3D meshes versus far parallax impostors per instance using `projectedErrorPx` (a GLSL helper from the original skill, not ported to this library's `wesl/camera.wesl`):
 
 ```glsl
 // Partition tree instances by projected geometric detail error in screen pixels.

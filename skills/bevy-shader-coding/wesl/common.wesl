@@ -1,7 +1,6 @@
-#define_import_path bevy_shader_coding::common
 
 //! common: mathematical constants, Euclidean modulo, 2D rotation, remapping, and shaping functions.
-//! Target: WGSL (Bevy / wgpu / naga). MIT licensed; adapted from gokayfem/shader-skills.
+//! Target: WESL/WGSL (Bevy 0.20+ / wgpu / naga). MIT licensed; adapted from gokayfem/shader-skills.
 
 const PI: f32  = 3.1415926535897932;
 const TAU: f32 = 6.2831853071795865;
