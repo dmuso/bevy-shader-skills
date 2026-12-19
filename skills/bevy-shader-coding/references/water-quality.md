@@ -1,7 +1,5 @@
 # High-quality water: surface, optics and integration
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Start from [`templates/fullscreen_raymarch/`](../templates/fullscreen_raymarch/) for raymarched shallow water with a visible seabed and shoreline,
 or [`templates/material_3d/`](../templates/material_3d/) for a water mesh surface. For open-water swell, filtered microdetail,
@@ -204,4 +202,3 @@ inspected for shore leaks, missing horizon samples, aliasing and reflected-land 
 - [GPU Gems 2 chapter 19](https://developer.nvidia.com/gpugems/gpugems2/part-ii-shading-lighting-and-shadows/chapter-19-generic-refraction-simulation):
   scene-buffer refraction as an engine-side alternative; not the actual ray-to-heightfield method used here.
 
-The helper implementations are MIT licensed, adapted from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills); see [LICENSE](../../../LICENSE).

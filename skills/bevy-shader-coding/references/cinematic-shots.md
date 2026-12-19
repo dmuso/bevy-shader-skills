@@ -1,7 +1,5 @@
 # Cinematic shots and GPU rendering
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Use this guide when a shader looks convincing in a still but breaks down as the camera or subject moves. Start with the user's target. A single Bevy material or `FullscreenMaterial` pass must work with the inputs it is given (its uniforms, `globals.time`, and the previous-pass texture). An installed skill can propose extra passes for a capable host, but a single-pass deliverable must remain playable on its own.
 

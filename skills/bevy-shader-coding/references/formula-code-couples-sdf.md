@@ -1,7 +1,5 @@
 # Formula-Code Couples: Implicit Geometry and SDF Operators
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Use this file when the task needs equation-to-code translation for implicit primitives, smooth composition, local coordinate transforms, modular radial structures, bilateral feature fields, anisotropic strand fields, shell intersections, or mathematical sculpting.
 

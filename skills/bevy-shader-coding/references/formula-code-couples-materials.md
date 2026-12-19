@@ -1,7 +1,5 @@
 # Formula-Code Couples: Materials, Color, Composition, and Polish
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Use this file when the task needs equation-to-code translation for color ramps, masks, material layering, lighting, antialiasing, composition overlays, texture-like detail, or final polish.
 

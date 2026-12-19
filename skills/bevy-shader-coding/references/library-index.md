@@ -14,7 +14,7 @@ Or bundle dependencies into a single standalone plain WGSL file with `python3 sc
 
 ## `bevy_shader_coding::common`
 
-common: mathematical constants, Euclidean modulo, 2D rotation, remapping, and shaping functions. Target: WESL/WGSL (Bevy 0.20+ / wgpu / naga). MIT licensed; adapted from gokayfem/shader-skills.
+common: mathematical constants, Euclidean modulo, 2D rotation, remapping, and shaping functions. Target: WESL/WGSL (Bevy 0.20+ / wgpu / naga).
 
 | Function | Exactness | Uses / Summary |
 |---|---|---|

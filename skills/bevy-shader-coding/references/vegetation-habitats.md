@@ -1,7 +1,5 @@
 # Vegetation habitats
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 A top-down woodland edge drawn with [`templates/material_2d/`](../templates/material_2d/) draws an overhead vegetation study. Start with the fixed camera so changes in placement are easy to see. The stream animates while plants stay rooted.
 

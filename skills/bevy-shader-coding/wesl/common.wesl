@@ -1,6 +1,6 @@
 
 //! common: mathematical constants, Euclidean modulo, 2D rotation, remapping, and shaping functions.
-//! Target: WESL/WGSL (Bevy 0.20+ / wgpu / naga). MIT licensed; adapted from gokayfem/shader-skills.
+//! Target: WESL/WGSL (Bevy 0.20+ / wgpu / naga).
 
 const PI: f32  = 3.1415926535897932;
 const TAU: f32 = 6.2831853071795865;

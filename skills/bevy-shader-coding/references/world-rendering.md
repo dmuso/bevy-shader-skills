@@ -1,7 +1,5 @@
 # Building a world around a shot
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Start at the camera and choose what needs to survive movement. The following study briefs each describe a scene, the material uniform controls that drive it and a diagnostic view. Build any of them as a `FullscreenMaterial` pass (start from `templates/fullscreen_raymarch/`), a `Material` / `Material2d` on scene geometry, or ping-pong render targets for feedback.
 

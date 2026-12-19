@@ -1,7 +1,5 @@
 # Stochastic material sampling and local masks
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Start from [`templates/material_3d/`](../templates/material_3d/) (or [`templates/material_2d/`](../templates/material_2d/) for a flat panel) for surfaces that combine repeating stock material with placed details. Timber, plaster and glazed ceramic can use the same separation. Use an analytic tile so the material needs no textures.
 

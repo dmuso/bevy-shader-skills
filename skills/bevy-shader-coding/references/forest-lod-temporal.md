@@ -1,7 +1,5 @@
 # Forest LOD and temporal shimmer diagnostics
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Benchmarking tree representations requires generating one seeded tree as both an exact 3D triangle mesh and a GPU-baked multi-view atlas, sharing lighting, sun, sky, and root-anchored wind across bands, and measuring shimmer separately from disocclusion. In Bevy, compare the `all-mesh`, `upright-cards`, `parallax-impostors`, and `lod-2band` modes by switching a mode uniform (or swapping materials) in the same scene, with the mesh trees drawn through `templates/material_3d/` and the impostors as instanced boxes.
 

@@ -1,7 +1,5 @@
 # Modeling With the WESL/WGSL Library
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 How to build shapes and patterns with `wesl/`: the scene contract, which distances can be trusted for what,
 blending, repetition, deformation, noise, and the WGSL pitfalls that break shaders in Bevy.

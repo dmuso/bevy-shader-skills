@@ -1,7 +1,5 @@
 # Noise learning progression and use cases
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 A code-backed companion to the ten entries in the **Noise Learning Progression** reference image. The image is a
 learning aid, not a specification: base noise, octave accumulation, coordinate transformations and material recipes

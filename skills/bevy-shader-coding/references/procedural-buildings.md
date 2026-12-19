@@ -1,7 +1,5 @@
 # Procedural buildings and cities
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Use this route for architectural massing, towers, streets, windows, roof details and stable per-parcel variation.
 The starting point is [`templates/fullscreen_raymarch/`](../templates/fullscreen_raymarch/), a Bevy 0.20 `FullscreenMaterial` raymarch canvas. SDF and pattern helpers are in `wesl/sdf3d.wesl` and `wesl/pattern.wesl`.

@@ -1,7 +1,5 @@
 # Subject Routing
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Start here when the request names a subject ("a jellyfish", "a snowy mountain", "a neon logo"). Each row gives the
 rendering model, the library functions that do the heavy lifting, the template to start from, and the reference

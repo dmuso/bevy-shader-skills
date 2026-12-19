@@ -1,7 +1,5 @@
 # Keeping shader worlds within a frame budget
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 A 60 Hz display has 16.67 ms between refreshes. A 30 Hz target has 33.33 ms. Measure a repeatable camera path through the richest area, then turn toward it from a cold start. Separate time spent generating or streaming the world from the cost of drawing it once resident. Record median and p95 frame intervals, per-pass GPU time where available, actual output size, and quality settings. A single stationary FPS reading hides both camera-dependent cost and hitches.
 

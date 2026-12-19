@@ -1,7 +1,5 @@
 # Procedural terrain: silhouette to production
 
-> *Adapted for Bevy (Rust) + WGSL from [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills). See [wgsl-porting-cheatsheet.md](wgsl-porting-cheatsheet.md) and [bevy-shader-integration.md](bevy-shader-integration.md) for WGSL syntax and Bevy pipeline conventions.*
-
 
 Start from [`templates/fullscreen_raymarch/`](../templates/fullscreen_raymarch/) (a Bevy 0.20 `FullscreenMaterial`
 raymarch canvas) for a designed valley with ridged/eroded detail, altitude/slope snow, rock strata,
