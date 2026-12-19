@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 MAX_DESCRIPTION = 1024
-FORBIDDEN = ("gokayfem", "gamedev-craft")
+FORBIDDEN = ("gokayfem", "gamedev-craft", "dream-loop", "dream loop", "achimala")
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 

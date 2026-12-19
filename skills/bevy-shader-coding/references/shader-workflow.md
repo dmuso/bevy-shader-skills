@@ -22,6 +22,7 @@ Before coding, define the image in operational terms:
 - Materials: matte, waxy, stone, subsurface, glass, metal, mist, density-field, painted ink.
 - Composition: silhouette, foreground/midground/background, focal contrast, empty space.
 - Motion: camera drift, object motion, environmental motion, loop duration.
+- Target image: when working toward a reference or target image, treat it as a real in-engine frame of the intended result, not concept art or a cinematic illustration.
 
 If the user only gives a vague style, choose a small concrete scene and state it.
 
@@ -89,7 +90,10 @@ Weathering collects where water runs or settles. Inspect a moving crop for textu
 view for shimmer. Remove detail that weakens the silhouette or obscures the main action.
 
 Repeat the same view after the fix, then choose a view you did not tune against. Keep a matched pair and
-the timestamp of any remaining failure. When speed matters, use the accepted result as the baseline for
+the timestamp of any remaining failure. When the shader is judged against a target image or
+visual contract, run the scored review loop in [visual-review-loop.md](visual-review-loop.md):
+fix before capture, capture under fixed conditions, get a scored critique, and apply its exit and
+stall rules. When speed matters, use the accepted result as the baseline for
 the [performance comparison](frame-budgets.md#compare-two-versions-of-a-shader).
 
 ## 6. Review Checklist

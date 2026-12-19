@@ -89,6 +89,7 @@ The WGSL / WESL portability rules are in `bevy-shaders`. The library provides re
 | `references/frame-budgets.md` | GPU frame time and benchmarking |
 | `references/cinematic-shots.md` | framing motion and camera continuity |
 | `references/shader-workflow.md` | planning a complex shader end to end |
+| `references/visual-review-loop.md` | judging a shader against a target or reference image: fix before capture, deterministic Bevy screenshots, scored 0-10 visual critique, exit and stall rules |
 | `references/composition-and-debugging.md` | diagnosing visual defects |
 | `references/gameplay-readability.md` | gameplay outlines, hit flashes, feedback VFX, bloom/emissive tuning, readable effects, A/B comparison of shader variants |
 | `references/formula-cookbook.md` | multi-step mathematical recipes |

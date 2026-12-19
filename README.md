@@ -5,6 +5,8 @@ Coding-agent skills for writing, porting, debugging, and optimizing shaders in n
 > **Credit & Attribution:** This repository is a Bevy + WGSL adaptation inspired by and adapted from **[gokayfem/shader-skills](https://github.com/gokayfem/shader-skills)** (originally built for GLSL ES 3.00 / Shadertoy / WebGL2). All graphics math references and helper library concepts are adapted from that project with gratitude under the MIT License.
 >
 > Gameplay readability and feedback-effect guidance in [`gameplay-readability.md`](skills/bevy-shader-coding/references/gameplay-readability.md) is adapted for Bevy 0.20.1 from ideas in **[ndragun92/gamedev-craft](https://github.com/ndragun92/gamedev-craft)** (MIT License, Copyright (c) 2026 Nemanja Dragun).
+>
+> The scored visual critique and review loop in [`visual-review-loop.md`](skills/bevy-shader-coding/references/visual-review-loop.md) is adapted for Bevy 0.20.1 from ideas in **[achimala/dream-loop](https://github.com/achimala/dream-loop)** (MIT License, Copyright (c) 2026 Anshu Chimala).
 
 ---
 
@@ -47,8 +49,9 @@ skills/
     │   ├── material_2d/                            # Custom Material2d (2D SDF + anti-aliasing)
     │   ├── material_3d/                            # Custom 3D Material (world-space fBm + linear HDR PBR)
     │   └── fullscreen_raymarch/                    # FullscreenMaterial raymarching canvas (Bevy equivalent of Shadertoy)
-    ├── references/                                 # 23 guides: Bevy integration, WGSL porting cheatsheet, library index + 20 graphics math and readability guides
+    ├── references/                                 # 24 guides: Bevy integration, WGSL porting cheatsheet, library index + 21 graphics math, readability, and review guides
     │   ├── gameplay-readability.md                 # Gameplay readability: colour roles, emissive/Bloom/Hdr, hit & feedback VFX, A/B checks
+    │   ├── visual-review-loop.md                   # Scored visual critique against a target image, Bevy screenshot capture, exit/stall rules
     └── scripts/
         └── wgsl_tools.py                           # Python 3 stdlib CLI: list, search, bundle, check (+ naga), index
 docs/
@@ -139,4 +142,4 @@ From the repository root, `python3 scripts/check_skills.py` checks every folder 
 
 ## License
 
-MIT License — see [LICENSE](LICENSE). Includes attribution to the original [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills) repository and to [ndragun92/gamedev-craft](https://github.com/ndragun92/gamedev-craft) (MIT License).
+MIT License — see [LICENSE](LICENSE). Includes attribution to the original [gokayfem/shader-skills](https://github.com/gokayfem/shader-skills) repository, to [ndragun92/gamedev-craft](https://github.com/ndragun92/gamedev-craft) (MIT License), and to [achimala/dream-loop](https://github.com/achimala/dream-loop) (MIT License).

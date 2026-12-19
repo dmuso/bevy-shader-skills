@@ -106,7 +106,7 @@ Keep this skill loaded, then pull in a specialist when the work matches:
 
 | Specialist skill | Pull in when the work involves |
 |---|---|
-| **`bevy-shader-coding`** | Procedural shaders and procedural art; SDFs and raymarching; noise, terrain, water, vegetation, procedural buildings; porting GLSL / Shadertoy shaders to Bevy. Ships a 15-module `wesl/` helper library, starter templates (`material_2d`, `material_3d`, `fullscreen_raymarch`), the `wgsl_tools.py` bundler / linter / `naga` checker, and 23 graphics math and readability references. For gameplay outlines, hit flashes, bloom/emissive tuning, and readable VFX, read its `references/gameplay-readability.md`. |
+| **`bevy-shader-coding`** | Procedural shaders and procedural art; SDFs and raymarching; noise, terrain, water, vegetation, procedural buildings; porting GLSL / Shadertoy shaders to Bevy. Ships a 15-module `wesl/` helper library, starter templates (`material_2d`, `material_3d`, `fullscreen_raymarch`), the `wgsl_tools.py` bundler / linter / `naga` checker, and 24 graphics math, readability, and review references. For gameplay outlines, hit flashes, bloom/emissive tuning, and readable VFX, read its `references/gameplay-readability.md`. |
 
 Specialist skills are installed as siblings of this one (for example `.claude/skills/bevy-shader-coding/` next to `.claude/skills/bevy-shaders/`). If a specialist is not installed, follow the ground rules above and the project's existing shader conventions.
 
