@@ -1,11 +1,12 @@
 ---
 name: bevy-shader-coding
 description: >-
-  Create, debug, optimize, port, and explain procedural shaders for Bevy 0.20 (Rust), written in
-  WESL/WGSL. Use for Bevy Material, Material2d, MaterialExtension, FullscreenMaterial post-process
-  passes, SDF raymarching, procedural textures, terrain, water, volumetric effects, lighting, and
-  porting GLSL/Shadertoy shaders to Bevy. Includes a naga-validated shader library, bundler,
-  linter, starter templates, and graphics math references.
+  Specialist skill for procedural shader work in Bevy 0.20.1 (Rust, WESL/WGSL): procedural art and
+  textures, SDF modeling and raymarching, noise, terrain, water, vegetation, procedural buildings,
+  lighting, and porting GLSL / Shadertoy shaders to Bevy. Ships a naga-validated 15-module wesl/
+  helper library, Bevy starter templates, the wgsl_tools.py bundler/linter/naga checker, and 22
+  graphics math references. Complements the bevy-shaders entry-point skill, which holds the base
+  Bevy 0.20.1 ground rules and routes here for procedural work.
 license: MIT
 metadata:
   tags:
@@ -22,11 +23,13 @@ metadata:
   category: development
 ---
 
-# Bevy Shader Coding (Rust + WESL/WGSL, Bevy 0.20.1)
+# Bevy Shader Coding: Procedural Specialist (Rust + WESL/WGSL, Bevy 0.20.1)
+
+Specialist skill for procedural shaders: procedural art, SDFs, raymarching, noise, terrain, water, vegetation, buildings, and porting GLSL / Shadertoy code.
+
+**Base ground rules live in the `bevy-shaders` entry-point skill** (sibling directory `../bevy-shaders/SKILL.md`): coordinate systems, origins and axes, WESL imports, `Material` / `Material2d` / `MaterialExtension` / `FullscreenMaterial` APIs, bind groups and uniform layout, linear HDR output, and WGSL portability. Apply those first; this skill covers the procedural workflow, the `wesl/` library, templates, `wgsl_tools.py`, and reference routing. Deeper Bevy integration detail: [references/bevy-shader-integration.md](references/bevy-shader-integration.md).
 
 Start from the intended visual, target Bevy pass type, and Rust/shader interface. Preserve existing `Material` / `Material2d` bind groups and uniform layouts unless a change is explicitly needed.
-
-**Bevy 0.20 uses WESL** (a WGSL superset) and removed the `naga_oil` preprocessor. Shaders are `.wesl` files that use `import ...;` statements instead of `#import`. Plain `.wgsl` files without preprocessor directives still load. Details: [references/bevy-shader-integration.md](references/bevy-shader-integration.md).
 
 ## 1. Choose the Right Bevy Shader Type
 
@@ -47,10 +50,7 @@ Start from the intended visual, target Bevy pass type, and Rust/shader interface
    import super::bevy_shader_coding::noise::{fbm2d, voronoi2d};
    ```
    Imports end with `;` and must come before any declaration. Or bundle into one standalone plain WGSL file with `scripts/wgsl_tools.py bundle`.
-3. **Respect Bevy coordinates and color pipeline.**
-   - **UVs**: `(0, 0)` top-left, **+Y down**. Use `uv_bevy_y_up(in.uv, resolution)` from the `camera` module for centered **+Y up** coordinates.
-   - **World space**: Right-handed, **+Y up**, **-Z forward**.
-   - **Color**: Output **linear HDR** from materials and `FullscreenMaterial` (it runs before tonemapping). Do not double-tonemap or gamma-encode.
+3. **Respect Bevy coordinates and color pipeline** (see `bevy-shaders`). For procedural math written in +Y-up space, convert Bevy's top-left, +Y-down UVs with `uv_bevy_y_up(in.uv, resolution)` from the `camera` module. Output linear HDR; do not double-tonemap or gamma-encode.
 4. **Wire debug views early.** Keep a `debug_mode: u32` uniform field (0 final, 1 SDF distance via `debug_distance`, 2 normals via `debug_normal`, 3 material IDs via `debug_id`, 4 raymarch steps via `debug_steps`).
 5. **Validate before delivering.**
    ```sh
@@ -59,17 +59,14 @@ Start from the intended visual, target Bevy pass type, and Rust/shader interface
    ```
    `check` lints for GLSL leftovers, naga_oil syntax (`#import`, `#define_import_path`, `#{...}`), pre-0.20 Bevy shader module paths, hard-coded `@group(2)`, import ordering, and uniform alignment, then validates with `naga` if installed (`--require-naga` to enforce). Also run `cargo check` in the host Bevy crate.
 
-## 3. WESL / WGSL & Bevy 0.20 Portability Rules
+## 3. Library Helpers for the Portability Rules
 
-- **No naga_oil syntax**: no `#import`, `#define_import_path`, `#ifdef`, `#{CONST}`. Use `import ...;`, `@if(...)`, `constants::NAME`.
-- **No GLSL leftovers**: `vec2<f32>` / `mat3x3<f32>`, `atan2(y, x)`, `inverseSqrt(x)`, `dpdx`/`dpdy`, `@fragment fn fragment(...)`.
-- **Euclidean modulo**: WGSL `%` truncates; use `mod_f32` / `mod_v2` / `mod_v3` from the `common` module.
-- **No function overloading & immutable parameters**: suffix names (`fbm2d`, `fbm3d`); copy parameters into `var` before mutating.
-- **No ternary `? :`**: use `select(false_val, true_val, cond)` or `if / else`.
-- **Bit-exact integer hashes only**: use the `hash` module (PCG). Never `fract(sin(dot(...)))`.
-- **Uniform control flow**: compute `dpdx`, `dpdy`, `fwidth`, and implicit-LOD `textureSample` outside non-uniform branches and loops.
-- **Uniform layout**: prefer `vec4<f32>` / `LinearRgba` over `vec3<f32>`; pad struct sizes to multiples of 16 bytes; mirror the layout in Rust with `#[derive(ShaderType)]`.
-- **Safe math & reserved words**: `smoothstep(lo, hi, x)` with `lo < hi`; guard `sqrt`/`pow`/`normalize`; avoid reserved identifiers such as `target`, `ref`, `type`, `module`.
+The WGSL / WESL portability rules are in `bevy-shaders`. The library provides ready helpers for them:
+
+- **Euclidean modulo**: `mod_f32` / `mod_v2` / `mod_v3` from the `common` module instead of WGSL `%` (which truncates).
+- **Integer hashes**: the `hash` module (PCG), instead of `fract(sin(dot(...)))`.
+- **Y-up coordinates**: `uv_bevy_y_up(in.uv, resolution)` and `frag_coord_to_uv(...)` from the `camera` module convert Bevy's top-left, +Y-down UVs and fragment positions to centered +Y up.
+- **Porting GLSL / Shadertoy**: [references/wgsl-porting-cheatsheet.md](references/wgsl-porting-cheatsheet.md).
 
 ## 4. Reference Routing
 

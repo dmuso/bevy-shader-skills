@@ -1,39 +1,53 @@
 # Bevy Shader Skills (Rust + WESL/WGSL)
 
-A native **Bevy 0.20 (Rust) + WESL/WGSL** coding-agent skill for writing, porting, debugging, and optimizing procedural shaders — including a `naga`-validated WESL/WGSL helper library, Bevy starter templates, graphics math references, and a Python 3 bundler/linter CLI.
+Coding-agent skills for writing, porting, debugging, and optimizing shaders in native **Bevy 0.20.1 (Rust) + WESL/WGSL** — including a `naga`-validated WESL/WGSL helper library, Bevy starter templates, graphics math references, and a Python 3 bundler/linter CLI.
 
 > **Credit & Attribution:** This repository is a Bevy + WGSL adaptation inspired by and adapted from **[gokayfem/shader-skills](https://github.com/gokayfem/shader-skills)** (originally built for GLSL ES 3.00 / Shadertoy / WebGL2). All graphics math references and helper library concepts are adapted from that project with gratitude under the MIT License.
 
 ---
 
+## Skill Layout: One Entry Point + Specialists
+
+The skills are split into two layers:
+
+| Layer | Skill | Loaded when |
+|---|---|---|
+| **Entry point** | [`skills/bevy-shaders/`](skills/bevy-shaders/SKILL.md) | **Always**, for any shader or material work in a Bevy project (`.wesl`, `.wgsl`, `Material`, `Material2d`, `MaterialExtension`, `FullscreenMaterial`, `AsBindGroup`, `ShaderRef`, `ShaderType`, post-processing, custom render passes). Holds the Bevy 0.20.1 ground rules: coordinate systems, origins and axes, WESL imports, material and pass APIs, bind groups and uniform layout, the linear HDR color pipeline, and WGSL portability rules. It routes agents to specialist skills. |
+| **Specialist** | [`skills/bevy-shader-coding/`](skills/bevy-shader-coding/SKILL.md) | When the work is procedural: procedural art, SDFs, raymarching, noise, terrain, water, vegetation, buildings, or porting GLSL / Shadertoy. Ships the `wesl/` helper library, starter templates, `wgsl_tools.py`, and the graphics math references. |
+
+More specialist skills can be added under `skills/` and listed in the entry point's routing table.
+
 ## What's Included
 
 ```
-skills/bevy-shader-coding/
-├── SKILL.md                     # Agent skill instructions (Bevy 0.20.1 & WESL/WGSL conventions)
-├── wesl/                        # 15 naga-validated WESL modules (136 documented functions)
-│   ├── common.wesl              # Constants, Euclidean mod_f32/v2/v3, rot2, shaping curves
-│   ├── hash.wesl                # Bit-exact PCG integer hashes (hash11..hash44; no sin hashes)
-│   ├── noise.wesl               # Value, gradient (with analytic derivs), fBm, ridged, billow, warp, curl, Voronoi
-│   ├── pattern.wesl             # Box-filtered checker/grid/stripes, hex grids, bricks, Truchet arcs
-│   ├── sdf2d.wesl               # 11 exact 2D SDF primitives
-│   ├── sdf3d.wesl               # 15 3D SDF primitives (@exact / @bound)
-│   ├── operators.wesl           # Boolean CSG, smooth blends, material-preserving min, onion, extrude, revolve
-│   ├── domain.wesl              # Infinite/limited/polar repetition, mirror, twist, bend
-│   ├── raymarch.wesl            # Analytic ray-sphere/plane/box, sphere tracing, tetrahedral normals, soft shadow, AO
-│   ├── camera.wesl              # Bevy Y-down UV -> +Y-up conversion, look-at basis, pinhole rays
-│   ├── lighting.wesl            # Cook-Torrance GGX PBR, Schlick Fresnel, wrap diffuse, hemisphere, translucency, rim
-│   ├── color.wesl               # Linear/sRGB, IQ cosine palettes, HSV, AgX & ACES tonemapping, TPDF dither
-│   ├── atmosphere.wesl          # Rayleigh/Mie phase, sky gradient, exponential & height fog
-│   ├── water.wesl               # Gerstner waves, Beer-Lambert absorption, water Fresnel, foam masks
-│   └── debug.wesl               # SDF iso-contours, normal RGB, golden-ratio IDs, step-count heatmaps
-├── templates/                   # Idiomatic Bevy 0.20 Rust + WESL starters (16-byte aligned uniforms)
-│   ├── material_2d/             # Custom Material2d (2D SDF + anti-aliasing)
-│   ├── material_3d/             # Custom 3D Material (world-space fBm + linear HDR PBR)
-│   └── fullscreen_raymarch/     # FullscreenMaterial raymarching canvas (Bevy equivalent of Shadertoy)
-├── references/                  # 22 guides: Bevy integration, WGSL porting cheatsheet, library index + 19 graphics math guides
-└── scripts/
-    └── wgsl_tools.py            # Python 3 stdlib CLI: list, search, bundle, check (+ naga), index
+skills/
+├── bevy-shaders/
+│   └── SKILL.md                                    # Always-loaded entry point: Bevy 0.20.1 ground rules + specialist routing
+└── bevy-shader-coding/
+    ├── SKILL.md                                    # Specialist skill for procedural shaders and the wesl/ library
+    ├── wesl/                                       # 15 naga-validated WESL modules (136 documented functions)
+    │   ├── common.wesl                             # Constants, Euclidean mod_f32/v2/v3, rot2, shaping curves
+    │   ├── hash.wesl                               # Bit-exact PCG integer hashes (hash11..hash44; no sin hashes)
+    │   ├── noise.wesl                              # Value, gradient (with analytic derivs), fBm, ridged, billow, warp, curl, Voronoi
+    │   ├── pattern.wesl                            # Box-filtered checker/grid/stripes, hex grids, bricks, Truchet arcs
+    │   ├── sdf2d.wesl                              # 11 exact 2D SDF primitives
+    │   ├── sdf3d.wesl                              # 15 3D SDF primitives (@exact / @bound)
+    │   ├── operators.wesl                          # Boolean CSG, smooth blends, material-preserving min, onion, extrude, revolve
+    │   ├── domain.wesl                             # Infinite/limited/polar repetition, mirror, twist, bend
+    │   ├── raymarch.wesl                           # Analytic ray-sphere/plane/box, sphere tracing, tetrahedral normals, soft shadow, AO
+    │   ├── camera.wesl                             # Bevy Y-down UV -> +Y-up conversion, look-at basis, pinhole rays
+    │   ├── lighting.wesl                           # Cook-Torrance GGX PBR, Schlick Fresnel, wrap diffuse, hemisphere, translucency, rim
+    │   ├── color.wesl                              # Linear/sRGB, IQ cosine palettes, HSV, AgX & ACES tonemapping, TPDF dither
+    │   ├── atmosphere.wesl                         # Rayleigh/Mie phase, sky gradient, exponential & height fog
+    │   ├── water.wesl                              # Gerstner waves, Beer-Lambert absorption, water Fresnel, foam masks
+    │   └── debug.wesl                              # SDF iso-contours, normal RGB, golden-ratio IDs, step-count heatmaps
+    ├── templates/                                  # Idiomatic Bevy 0.20 Rust + WESL starters (16-byte aligned uniforms)
+    │   ├── material_2d/                            # Custom Material2d (2D SDF + anti-aliasing)
+    │   ├── material_3d/                            # Custom 3D Material (world-space fBm + linear HDR PBR)
+    │   └── fullscreen_raymarch/                    # FullscreenMaterial raymarching canvas (Bevy equivalent of Shadertoy)
+    ├── references/                                 # 22 guides: Bevy integration, WGSL porting cheatsheet, library index + 19 graphics math guides
+    └── scripts/
+        └── wgsl_tools.py                           # Python 3 stdlib CLI: list, search, bundle, check (+ naga), index
 ```
 
 
@@ -41,7 +55,7 @@ skills/bevy-shader-coding/
 
 Targets **Bevy 0.20.1**. Bevy 0.20 replaced the `naga_oil` preprocessor with [WESL](https://wesl-lang.dev): shader assets are `.wesl`, imports are `import ...;` statements, `#define_import_path` is gone, and engine module paths changed (for example `bevy_pbr::render::forward_io::VertexOutput` and `bevy_sprite_render::mesh2d::vertex_output::VertexOutput`). `ShaderRef` lives in `bevy::shader`, and `Material2d` lives in `bevy::sprite_render`. Bevy 0.20 also adds `FullscreenMaterial` for fullscreen passes. Plain `.wgsl` without preprocessor directives still loads, which is what `wgsl_tools.py bundle` emits.
 
-To use the library, copy `skills/bevy-shader-coding/wesl/` to `assets/shaders/bevy_shader_coding/` in your Bevy project and import from shaders in `assets/shaders/` with `import super::bevy_shader_coding::<module>::{...};`. See [references/bevy-shader-integration.md](skills/bevy-shader-coding/references/bevy-shader-integration.md).
+To use the library, copy the `wesl/` folder from the `bevy-shader-coding` skill to `assets/shaders/bevy_shader_coding/` in your Bevy project and import from shaders in `assets/shaders/` with `import super::bevy_shader_coding::<module>::{...};`. See [references/bevy-shader-integration.md](skills/bevy-shader-coding/references/bevy-shader-integration.md).
 
 ---
 
@@ -61,22 +75,33 @@ To use the library, copy `skills/bevy-shader-coding/wesl/` to `assets/shaders/be
 
 ## Installing & Using with Coding Agents
 
-### Claude Code / Codex / Cursor
+### Copy the skills into any Bevy project
 
-Copy or symlink `skills/bevy-shader-coding` into your project's or user's skills directory:
+Copy everything under `skills/` straight into your project's skills directory. Each skill folder is self-contained: its scripts and references resolve relative to the skill's own folder, so nothing depends on this repository's layout or on the directory you run commands from.
 
-- **Claude Code (project)**: `.claude/skills/bevy-shader-coding/`
-- **Codex / Agent Skills standard**: `.agents/skills/bevy-shader-coding/`
-- **Cursor**: reference `skills/bevy-shader-coding/SKILL.md` from `.cursor/rules/`
+```sh
+# Claude Code
+mkdir -p .claude/skills && cp -R path/to/bevy-shader-skills/skills/* .claude/skills/
 
-Or clone this repo alongside your Bevy project and point your agent to `skills/bevy-shader-coding/SKILL.md`.
+# Cursor
+mkdir -p .cursor/skills && cp -R path/to/bevy-shader-skills/skills/* .cursor/skills/
+
+# Codex / Agent Skills standard
+mkdir -p .agents/skills && cp -R path/to/bevy-shader-skills/skills/* .agents/skills/
+```
+
+Copy **all** of the skill folders, so the `bevy-shaders` entry point and every specialist it routes to (currently `bevy-shader-coding`) sit side by side. If your agent loads skills from a user-level directory instead, copy the folders there.
+
+To make sure the entry point is always loaded for shader work, you can add a line to your project's agent instructions (for example `CLAUDE.md` or `.cursor/rules/`) such as: "Before working on any shader or material code, load the `bevy-shaders` skill."
 
 ### Using the CLI Tool (`wgsl_tools.py`)
 
 Requires only **Python 3** (standard library). Install `naga-cli` (`cargo install naga-cli`) for full WGSL compiler validation.
 
+Run it from the `bevy-shader-coding` skill folder (for example `.claude/skills/bevy-shader-coding/`), or call it by path from anywhere.
+
 ```bash
-cd skills/bevy-shader-coding
+cd .claude/skills/bevy-shader-coding
 
 # List all 15 modules and 136 library functions
 python3 scripts/wgsl_tools.py list
