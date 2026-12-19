@@ -104,8 +104,7 @@ Before finalizing:
 - Main objects read in silhouette.
 - Materials differ in value, roughness, or lighting response, not only hue.
 - The shader has antialiasing for sharp masks or edges.
-- Lighting happens in linear color; picked colors are decoded with `srgbToLinear`.
-- The final color is exposed, tonemapped (per AA sample), then encoded once with `linearToSrgb` and dithered.
-- No sine hashes, no `?:` on structs, no `#version`, no custom uniforms.
-- The bundled shader passes `python3 scripts/wgsl_tools.py check` (it compiles with glslangValidator when installed).
+- Lighting happens in linear HDR color; `Material`, `Material2d`, and `FullscreenMaterial` output linear HDR and let Bevy handle tonemapping and sRGB encoding.
+- No sine hashes, no GLSL/naga_oil leftovers, no hard-coded `@group(2)`, and uniform structs are 16-byte aligned.
+- The shader passes `python3 scripts/wgsl_tools.py check` (and compiles with `naga` when installed).
 - The response explains the knobs a user can tune.

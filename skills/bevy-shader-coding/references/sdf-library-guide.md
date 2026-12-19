@@ -22,12 +22,10 @@ blending, repetition, deformation, noise, and the WebGL pitfalls that break shad
 
 ## Workflow
 
-1. Find building blocks: `python3 scripts/wgsl_tools.py search petal leaf` or read `references/library-index.md`.
-2. Write the shader against library names (`sdRoundCone`, `smin`, `fbm`, `softShadow`, ...) without pasting them.
-3. Bundle: `python3 scripts/wgsl_tools.py bundle shader.glsl -o out.glsl` inlines the referenced helper families, in
-   declaration order, so `out.glsl` pastes straight into Shadertoy.
-4. Check: `python3 scripts/wgsl_tools.py check out.glsl --standalone` lints for WebGL1 leftovers, sine hashes, missing `mainImage`,
-   and compiles with `glslangValidator` when installed.
+1. Find building blocks: `python3 scripts/wgsl_tools.py search capsule smooth` or read `references/library-index.md`.
+2. Import library helpers via WESL (`import super::bevy_shader_coding::sdf3d::sd_capsule;`) or reference them without pasting copies.
+3. Bundle (optional): `python3 scripts/wgsl_tools.py bundle path/to/shader.wesl -o out.wgsl` inlines imported library modules into a single standalone plain WGSL file.
+4. Check: `python3 scripts/wgsl_tools.py check path/to/shader.wesl --require-naga` lints for GLSL/naga_oil leftovers, sine hashes, and alignment issues, and validates with `naga` when installed.
 
 Scene contract for raymarching: define `vec2 map(vec3 p)` returning `vec2(distance, materialId)`. `raymarch`,
 `calcNormal`, `softShadow`, `calcAO` and `sdfThickness` all call it. Combine objects with plain comparisons:

@@ -231,27 +231,17 @@ vec2 studyTerrainAndRiver(vec2 world) {
 The river is a designed warped channel; it does not find downhill drainage. Noise cannot promise a traversable
 game level, connected cave system or physically valid river network without additional constraints.
 
-## Complete shaders and previews
+## Building and validating noise shaders in Bevy
 
-- [`../templates/noise-progression.glsl`](../templates/noise-progression.glsl): ten grayscale tiles, matching
-  the table's order. Top row: gradient, Voronoi borders, simplex, fBm, marble warp. Bottom: smooth value, F2−F1
-  cellular, ridged, billow, hybrid height. White ticks identify columns 1–5. These are representative studies, not
-  reconstructions of the image's exact random seeds or artistic treatment.
-- [`../templates/noise-terrain-map.glsl`](../templates/noise-terrain-map.glsl): a colored relief map with rocky
-  elevations, slope-dependent material, a sandy bank and a carved turquoise river. Debug modes expose height,
-  normals and the water mask.
-- Existing templates `terrain.glsl`, `volumetric-clouds.glsl`, `pattern-swatches.glsl` show full terrain, cloud and
-  material pipelines. Generated standalone code and PNG previews live in the repository's `gallery/` directory.
+Use the `noise` and `hash` WESL modules (`wesl/noise.wesl`, `wesl/hash.wesl`) with the starter templates in
+`templates/material_2d/`, `templates/material_3d/`, or `templates/fullscreen_raymarch/`.
 
-From the repository root, bundle a complete shader:
+From the skill directory, validate or bundle a shader into standalone plain WGSL:
 
 ```sh
-python3 skills/shader-art-coding/scripts/wgsl_tools.py bundle skills/shader-art-coding/templates/noise-progression.glsl -o noise-progression.glsl
-python3 skills/shader-art-coding/scripts/wgsl_tools.py check noise-progression.glsl
+python3 scripts/wgsl_tools.py check path/to/shader.wesl --require-naga
+python3 scripts/wgsl_tools.py bundle path/to/shader.wesl -o out.wgsl
 ```
-
-Paste the bundled output into Shadertoy. For WebGL 2, use the uniform/main wrapper in the test harness; the
-templates deliberately follow the repo's Shadertoy interface, without custom uniforms or a `#version` directive.
 
 ## Tuning and production use
 
